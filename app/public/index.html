@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hệ thống Theo dõi Nhiệm vụ - Sở Nội vụ tỉnh Sơn La</title>
+  <link rel="stylesheet" href="/styles.css?v=20261222c" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- MÀN HÌNH ĐĂNG NHẬP THỰC TẾ -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center bg-gradient-to-br p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="px-6 py-5 bg-gradient-to-r text-white border-b-4 border-amber-400">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 shrink-0 text-xl font-bold">
+            🏛
+          </div>
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">UBND tỉnh Sơn La</p>
+            <h1 class="text-base font-bold uppercase leading-snug">Hệ thống Theo dõi Nhiệm vụ</h1>
+            <p class="text-xs text-blue-200">Sở Nội vụ • Phiên bản 1.0</p>
+          </div>
+        </div>
+      </div>
+
+      <form id="formLogin" class="p-6 space-y-4">
+        <div id="loginError" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium px-3.5 py-2.5 rounded-lg"></div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tài khoản đơn vị</label>
+          <input type="text" id="loginUsername" required autocomplete="username" placeholder="VD: vps, tccb, xdcq, cchc..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Mật khẩu</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Nhập mật khẩu..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-800" />
+        </div>
+        <button type="submit" class="w-full py-2.5 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2 cursor-pointer border">
+          Đăng nhập hệ thống
+        </button>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600 space-y-1">
+          <p class="font-bold text-slate-700">Tài khoản đơn vị khởi tạo (Mật khẩu mặc định: <code class="bg-white px-1.5 py-0.5 rounded border font-bold text-slate-800">Snv@2026</code>):</p>
+          <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 pt-1">
+            <span>• <strong>vps</strong>: Văn phòng Sở</span>
+            <span>• <strong>tccb</strong>: Phòng TCCB</span>
+            <span>• <strong>xdcq</strong>: Phòng XDCQ</span>
+            <span>• <strong>cchc</strong>: Phòng CCHC</span>
+            <span>• <strong>tdkt</strong>: Phòng TĐKT</span>
+            <span>• <strong>khtc</strong>: Phòng KHTC</span>
+            <span>• <strong>ldvl</strong>: Phòng NCC&amp;LĐVL</span>
+            <span>• <strong>ttltvlncc</strong>: TT LTVLNCC</span>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ỨNG DỤNG CHÍNH (SAU KHI ĐĂNG NHẬP) -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+
+    <!-- Tiêu đề chỉ hiển thị khi In báo cáo -->
+    <div class="hidden print-only p-4 mb-2 border-b-2 border-slate-800">
+      <div class="flex justify-between items-start">
+        <div class="text-center">
+          <p class="font-bold uppercase text-xs">UBND TỈNH SƠN LA</p>
+          <p class="font-bold uppercase text-sm underline">SỞ NỘI VỤ</p>
+        </div>
+        <div class="text-center">
+          <p class="font-bold uppercase text-xs">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</p>
+          <p class="font-bold text-xs underline">Độc lập - Tự do - Hạnh phúc</p>
+        </div>
+      </div>
+      <h2 class="text-center font-bold text-base uppercase mt-4" id="printReportTitle">BÁO CÁO TÌNH HÌNH THỰC HIỆN NHIỆM VỤ</h2>
+      <p class="text-center italic text-xs mt-1" id="printReportSub"></p>
+    </div>
+
+    <!-- HEADER CHÍNH -->
+    <header class="bg-gradient-to-r text-white shadow-md border-b-4 border-amber-400 no-print">
+      <div class="max-w-[1480px] mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 shrink-0 shadow-inner text-xl">
+            🏛
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">UBND tỉnh Sơn La</span>
+              <span class="text-xs text-blue-200">•</span>
+              <span class="text-[11px] bg-blue-900/60 px-2 py-0.5 rounded-full text-blue-100 border border-blue-400/30">Phiên bản 1.0</span>
+            </div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight uppercase leading-snug">
+              Hệ thống Theo dõi Nhiệm vụ - Sở Nội vụ
+            </h1>
+          </div>
+        </div>
+
+        <!-- Điều hướng chính, Năm theo dõi & Thông tin tài khoản -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="bg-white/10 border border-white/20 rounded-xl px-2.5 py-1 flex items-center gap-1.5 text-xs">
+            <label for="headerTrackingYear" class="text-[11px] font-semibold text-amber-200 whitespace-nowrap">Năm theo dõi:</label>
+            <select id="headerTrackingYear" class="bg-white text-[#0f294a] font-bold rounded-lg px-2 py-1 text-xs cursor-pointer border border-white/30"></select>
+          </div>
+
+          <nav class="flex items-center gap-1.5 bg-white/10 border border-white/20 rounded-xl p-1">
+            <button type="button" data-tab="tasks" onclick="switchTab('tasks')" class="nav-tab is-active px-3 py-1.5 rounded-lg text-xs transition cursor-pointer">
+              Nhiệm vụ
+            </button>
+            <button type="button" id="navConfirmTab" data-tab="confirmations" onclick="switchTab('confirmations')" class="hidden nav-tab px-3 py-1.5 rounded-lg text-xs transition cursor-pointer">
+              Xác nhận KQ
+              <span id="navPendingBadge" class="ml-1 px-1.5 py-0.5 bg-amber-400 text-slate-900 rounded-full text-[10px] font-bold">0</span>
+            </button>
+            <button type="button" data-tab="kpi" onclick="switchTab('kpi')" class="nav-tab px-3 py-1.5 rounded-lg text-xs transition cursor-pointer">
+              Đánh giá CC
+            </button>
+            <button type="button" data-tab="reports" onclick="switchTab('reports')" class="nav-tab px-3 py-1.5 rounded-lg text-xs transition cursor-pointer">
+              Thống kê
+            </button>
+            <button type="button" id="navAdminTab" data-tab="admin" onclick="switchTab('admin')" class="hidden nav-tab px-3 py-1.5 rounded-lg text-xs transition cursor-pointer">
+              Quản trị
+            </button>
+          </nav>
+
+          <div class="bg-white/10 border border-white/20 rounded-xl px-3 py-1.5 flex items-center gap-2.5 text-xs">
+            <div class="text-right leading-tight">
+              <div id="headerUserName" class="font-bold text-white"></div>
+              <div id="headerUserRole" class="text-[11px] text-amber-200"></div>
+            </div>
+            <button type="button" onclick="openModal('modalChangePassword')" title="Đổi mật khẩu" class="px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-blue-100 cursor-pointer border border-white/15 text-[11px] font-semibold">
+              Đổi MK
+            </button>
+            <button type="button" onclick="handleLogout()" title="Đăng xuất" class="px-2 py-1.5 rounded-lg bg-rose-500/80 hover:bg-rose-600 text-white cursor-pointer text-[11px] font-semibold border border-rose-600">
+              Thoát
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-[1480px] w-full mx-auto px-4 py-5 flex-1">
+
+      <!-- Dải ngữ cảnh quyền hạn -->
+      <div id="roleContextBanner" class="mb-4 bg-blue-50 border border-blue-200 text-blue-900 px-4 py-2.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm no-print">
+        <div class="flex items-center gap-2">
+          <span id="roleDescriptionText"></span>
+        </div>
+        <span id="roleBadgeScope" class="text-xs font-medium text-blue-700 bg-blue-100 px-2.5 py-1 rounded-lg self-start sm:self-auto"></span>
+      </div>
+
+      <!-- TAB 1: DANH SÁCH NHIỆM VỤ & 4 THẺ KPI -->
+      <div id="tab-tasks">
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+          <div onclick="quickFilterProgress('all')" class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80 border-l-4 border-l-blue-600 flex items-center justify-between cursor-pointer hover:shadow-md transition">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Tổng số nhiệm vụ</p>
+              <p class="text-2xl font-bold text-slate-800 mt-1" id="kpiTotal">0</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Theo phạm vi &amp; bộ lọc hiện tại</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg font-bold">Σ</div>
+          </div>
+
+          <div onclick="quickFilterProgress('chua_hoan_thanh')" class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80 border-l-4 border-l-amber-500 flex items-center justify-between cursor-pointer hover:shadow-md transition">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Chưa hoàn thành</p>
+              <div class="flex items-baseline gap-2 mt-1">
+                <p class="text-2xl font-bold text-amber-600" id="kpiDoing">0</p>
+                <span id="kpiPendingBadge" class="text-[11px] font-semibold text-purple-700 bg-purple-50 border border-purple-200 px-1.5 py-0.5 rounded">0 chờ XN</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">Chưa TH, đang TH, chờ XN, quá hạn</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg font-bold">⏳</div>
+          </div>
+
+          <div onclick="quickFilterProgress('qua_han')" class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80 border-l-4 border-l-rose-600 flex items-center justify-between cursor-pointer hover:shadow-md transition">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Quá hạn thực hiện</p>
+              <p class="text-2xl font-bold text-rose-600 mt-1" id="kpiLate">0</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Chưa hoàn thành &amp; vượt hạn</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg font-bold">!</div>
+          </div>
+
+          <div onclick="quickFilterProgress('da_hoan_thanh')" class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80 border-l-4 border-l-emerald-600 flex items-center justify-between cursor-pointer hover:shadow-md transition">
+            <div>
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Đã hoàn thành</p>
+              <div class="flex items-baseline gap-2 mt-1">
+                <p class="text-2xl font-bold text-emerald-600" id="kpiDone">0</p>
+                <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded" id="kpiDoneRate">0%</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5" id="kpiDoneDetail">Đúng hạn: 0 • Trễ: 0</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg font-bold">✓</div>
+          </div>
+        </section>
+
+        <!-- KHUNG BẢNG NHIỆM VỤ -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200/90 overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-50/60">
+            <div>
+              <h2 class="text-base font-bold text-slate-800 flex items-center gap-2" id="mainPanelTitle">
+                <span>DANH SÁCH THEO DÕI NHIỆM VỤ</span>
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">Sắp xếp theo hạn hoàn thành gần nhất → xa nhất • Tính theo ngày lịch</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <button type="button" onclick="openQuickImportFromIOffice()" class="px-3 py-2 bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-300 text-xs font-semibold rounded-lg transition cursor-pointer">
+                Nhập nhanh iOffice
+              </button>
+              <button type="button" onclick="openAddTaskModal()" class="px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-lg shadow-sm transition cursor-pointer border border-blue-700">
+                + <span id="btnAddTaskLabel">Thêm nhiệm vụ</span>
+              </button>
+              <button type="button" onclick="exportExcel()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm transition cursor-pointer border border-emerald-600">
+                Xuất Excel
+              </button>
+              <button type="button" onclick="printReport()" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg shadow-sm transition cursor-pointer border border-slate-700">
+                In báo cáo
+              </button>
+            </div>
+          </div>
+
+          <!-- BỘ LỌC ĐA CHIỀU -->
+          <div class="p-4 bg-slate-50 border-b border-slate-200 no-print space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-blue-800 mb-1">Trạng thái</label>
+                <select id="filterProgress" class="w-full bg-blue-50/70 border border-blue-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-blue-900">
+                  <option value="chua_hoan_thanh" selected>Chưa hoàn thành</option>
+                  <option value="cho_xac_nhan">Chờ VPS xác nhận</option>
+                  <option value="qua_han">Quá hạn</option>
+                  <option value="da_hoan_thanh">Đã hoàn thành</option>
+                  <option value="all">Tất cả nhiệm vụ</option>
+                </select>
+              </div>
+
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Kỳ báo cáo</label>
+                <select id="filterPeriodType" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700">
+                  <option value="all">Cả năm</option>
+                  <option value="month">Theo Tháng</option>
+                  <option value="quarter">Theo Quý</option>
+                </select>
+              </div>
+
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tháng/Quý</label>
+                <select id="filterPeriodVal" disabled class="w-full bg-slate-100 text-slate-500 border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-medium">
+                  <option value="">--</option>
+                </select>
+              </div>
+
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nguồn giao</label>
+                <select id="filterSource" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700"></select>
+              </div>
+
+              <div class="lg:col-span-2" id="deptFilterContainer">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Phòng chủ trì</label>
+                <select id="filterDept" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700">
+                  <option value="">-- Tất cả các phòng --</option>
+                </select>
+              </div>
+
+              <div class="lg:col-span-2 flex items-center gap-1.5">
+                <input type="text" id="filterKeyword" placeholder="Tìm mã, nội dung, cán bộ..." class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-700" />
+                <button type="button" onclick="resetFilters()" title="Đặt lại bộ lọc" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 rounded-lg text-xs cursor-pointer">
+                  ↺
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80 text-xs">
+              <div class="flex flex-wrap items-center gap-3">
+                <label id="vpsInternalToggleWrap" class="hidden inline-flex items-center gap-2 cursor-pointer select-none bg-white border border-slate-300 px-2.5 py-1 rounded-lg font-medium text-slate-700">
+                  <input type="checkbox" id="toggleVpsInternal" checked class="cursor-pointer" />
+                  <span>Hiển thị nhiệm vụ nội bộ Văn phòng Sở</span>
+                </label>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+                <span class="font-semibold text-slate-500">Hiển thị cột:</span>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" class="col-toggle" data-col="coordinators" checked /> Phối hợp</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" class="col-toggle" data-col="completed_date" checked /> Ngày HT</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" class="col-toggle" data-col="note" /> Ghi chú</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- BẢNG DỮ LIỆU -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100/90 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600 tracking-wider">
+                  <th class="py-3 px-2.5 text-center w-10">STT</th>
+                  <th class="py-3 px-2.5 w-32">Số, ký hiệu</th>
+                  <th class="py-3 px-2.5 min-w-[230px]">Nội dung nhiệm vụ &amp; Kết quả</th>
+                  <th class="py-3 px-2.5 w-32">Nguồn giao</th>
+                  <th class="py-3 px-2.5 w-36">Phòng chủ trì</th>
+                  <th class="py-3 px-2.5 w-36">Người thực hiện</th>
+                  <th class="py-3 px-2.5 w-40 col-coordinators">Người phối hợp</th>
+                  <th class="py-3 px-2.5 w-24">Hạn HT</th>
+                  <th class="py-3 px-2.5 w-36 text-center">Tiến độ</th>
+                  <th class="py-3 px-2.5 w-28 text-center">Trạng thái</th>
+                  <th class="py-3 px-2.5 w-24 text-center col-completed_date">Ngày HT</th>
+                  <th class="py-3 px-2.5 w-36 col-note hidden">Ghi chú</th>
+                  <th class="py-3 px-2.5 w-28 text-center no-print">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="tasksTableBody" class="divide-y divide-slate-200 text-xs text-slate-700"></tbody>
+            </table>
+          </div>
+
+          <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
+            <div id="tableFooterInfo">Hiển thị 0 nhiệm vụ</div>
+            <div class="flex flex-wrap items-center gap-3 no-print">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span> Bộ, ngành TW</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-orange-600"></span> UBND tỉnh</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> Sở, ngành giao</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span> Nội bộ</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: DANH SÁCH XÁC NHẬN KẾT QUẢ (CHỈ VĂN PHÒNG SỞ) -->
+      <div id="tab-confirmations" class="hidden space-y-4">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+            <div>
+              <h2 class="text-base font-bold text-slate-800">KIỂM TRA &amp; XÁC NHẬN KẾT QUẢ NHIỆM VỤ DO VPS GIAO</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Nhiệm vụ phòng gửi kết quả chỉ được tính là hoàn thành sau khi Văn phòng Sở xác nhận.</p>
+            </div>
+            <div class="flex items-center gap-1.5 bg-slate-200/70 p-1 rounded-xl text-xs font-semibold">
+              <button type="button" onclick="loadConfirmQueue('pending')" data-cq="pending" class="cq-btn px-3 py-1.5 rounded-lg bg-white text-purple-800 shadow-xs cursor-pointer">Chờ xác nhận</button>
+              <button type="button" onclick="loadConfirmQueue('revision_requested')" data-cq="revision_requested" class="cq-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">Yêu cầu bổ sung</button>
+              <button type="button" onclick="loadConfirmQueue('approved')" data-cq="approved" class="cq-btn px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 cursor-pointer">Đã xác nhận</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600">
+                  <th class="py-3 px-3 w-32">Số, ký hiệu</th>
+                  <th class="py-3 px-3">Nội dung nhiệm vụ &amp; Kết quả phòng gửi</th>
+                  <th class="py-3 px-3 w-40">Phòng chủ trì</th>
+                  <th class="py-3 px-3 w-28">Hạn HT</th>
+                  <th class="py-3 px-3 w-28">Ngày phòng BC</th>
+                  <th class="py-3 px-3 w-40">Trạng thái XN</th>
+                  <th class="py-3 px-3 w-36 text-center">Xử lý</th>
+                </tr>
+              </thead>
+              <tbody id="confirmQueueBody" class="divide-y divide-slate-200 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: THỐNG KÊ & BIỂU ĐỒ TRỰC QUAN -->
+      <div id="tab-reports" class="hidden space-y-5">
+        <!-- BỘ LỌC THỐNG KÊ -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-800">THỐNG KÊ &amp; BIỂU ĐỒ TÌNH HÌNH THỰC HIỆN NHIỆM VỤ</h2>
+              <p class="text-xs text-slate-500 mt-0.5" id="reportFilterSubtitle">Dữ liệu tự động cập nhật theo bộ lọc bên dưới và Năm theo dõi trên thanh tiêu đề</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="resetReportFilters()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold cursor-pointer">↺ Đặt lại lọc</button>
+              <button type="button" onclick="window.print()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-800 text-white border border-slate-700 rounded-lg text-xs font-semibold cursor-pointer">In thống kê</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end pt-2 border-t border-slate-200">
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Kỳ thống kê</label>
+              <select id="rptFilterPeriodType" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700">
+                <option value="all">Cả năm</option>
+                <option value="quarter">Theo Quý</option>
+                <option value="month">Theo Tháng</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tháng / Quý</label>
+              <select id="rptFilterPeriodVal" disabled class="w-full bg-slate-100 text-slate-500 border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-medium">
+                <option value="">--</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nguồn giao</label>
+              <select id="rptFilterSource" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700">
+                <option value="">-- Tất cả nguồn --</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2" id="rptFilterDeptWrap">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Phòng chủ trì</label>
+              <select id="rptFilterDept" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700">
+                <option value="">-- Tất cả các phòng --</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nhóm nhiệm vụ (PL1)</label>
+              <select id="rptFilterGroup" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700">
+                <option value="">-- Tất cả nhóm --</option>
+              </select>
+            </div>
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Trạng thái</label>
+              <select id="rptFilterProgress" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="da_hoan_thanh">Đã hoàn thành</option>
+                <option value="chua_hoan_thanh">Chưa hoàn thành</option>
+                <option value="cho_xac_nhan">Chờ VPS xác nhận</option>
+                <option value="qua_han">Quá hạn</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4 THẺ KPI TỔNG QUAN THEO BỘ LỌC -->
+        <section id="reportKpiCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></section>
+
+        <!-- HÀNG BIỂU ĐỒ 1: TRẠNG THÁI (DONUT) & TIẾN ĐỘ THEO PHÒNG (STACKED BAR) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+              <span class="font-bold text-sm text-slate-800">Biểu đồ cơ cấu Trạng thái hoàn thành</span>
+              <span class="text-[11px] text-slate-500">Tỷ lệ hoàn thành đúng hạn / trễ / quá hạn</span>
+            </div>
+            <div id="chartReportStatus" class="p-4"></div>
+          </div>
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+              <span class="font-bold text-sm text-slate-800">Biểu đồ tiến độ theo Phòng / Đơn vị</span>
+              <span class="text-[11px] text-slate-500">Xếp chồng Hoàn thành • Chờ XN • Đang làm • Quá hạn</span>
+            </div>
+            <div id="chartReportDept" class="p-4"></div>
+          </div>
+        </div>
+
+        <!-- HÀNG BIỂU ĐỒ 2: XU HƯỚNG 12 THÁNG & PHÂN TÍCH ĐA CHIỀU -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+              <span class="font-bold text-sm text-slate-800">Biểu đồ xu hướng nhiệm vụ theo 12 Tháng</span>
+              <span class="text-[11px] text-slate-500">Hoàn thành • Đang thực hiện • Quá hạn</span>
+            </div>
+            <div id="chartReportMonthly" class="p-4"></div>
+          </div>
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-3 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-sm text-slate-800">Biểu đồ cơ cấu chi tiết</span>
+              <div class="flex items-center gap-1">
+                <button type="button" data-rptmode="source" onclick="setReportChartTab('source')" class="rpt-chart-tab is-active">Nguồn giao</button>
+                <button type="button" data-rptmode="group" onclick="setReportChartTab('group')" class="rpt-chart-tab">Nhóm PL1</button>
+                <button type="button" data-rptmode="staff" onclick="setReportChartTab('staff')" class="rpt-chart-tab">Công chức</button>
+              </div>
+            </div>
+            <div id="chartReportBreakdown" class="p-4"></div>
+          </div>
+        </div>
+
+        <!-- BẢNG SỐ LIỆU CHI TIẾT -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 font-bold text-sm text-slate-800">Thống kê theo Phòng / Đơn vị</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 border-b text-[11px] uppercase text-slate-600">
+                    <th class="py-2.5 px-3">Đơn vị</th>
+                    <th class="py-2.5 px-2 text-center">Tổng</th>
+                    <th class="py-2.5 px-2 text-center">Hoàn thành</th>
+                    <th class="py-2.5 px-2 text-center">Chờ XN</th>
+                    <th class="py-2.5 px-2 text-center">Quá hạn</th>
+                  </tr>
+                </thead>
+                <tbody id="reportByDeptBody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 font-bold text-sm text-slate-800">Thống kê theo Nguồn giao nhiệm vụ</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 border-b text-[11px] uppercase text-slate-600">
+                    <th class="py-2.5 px-3">Nguồn giao</th>
+                    <th class="py-2.5 px-2 text-center">Tổng</th>
+                    <th class="py-2.5 px-2 text-center">Hoàn thành</th>
+                    <th class="py-2.5 px-2 text-center">Quá hạn</th>
+                  </tr>
+                </thead>
+                <tbody id="reportBySourceBody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-sm text-slate-800">Thống kê theo Công chức (Tách riêng Chủ trì &amp; Phối hợp — Không tính trùng)</span>
+            <span class="text-[11px] text-slate-500">Nền dữ liệu phục vụ đánh giá công chức giai đoạn sau</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 border-b text-[11px] uppercase text-slate-600">
+                  <th class="py-2.5 px-3">Công chức</th>
+                  <th class="py-2.5 px-3">Chức vụ</th>
+                  <th class="py-2.5 px-2 text-center bg-blue-50/70">Chủ trì (Tổng)</th>
+                  <th class="py-2.5 px-2 text-center bg-blue-50/70">Chủ trì (Đúng hạn)</th>
+                  <th class="py-2.5 px-2 text-center bg-blue-50/70">Chủ trì (Trễ)</th>
+                  <th class="py-2.5 px-2 text-center bg-blue-50/70">Chủ trì (Quá hạn)</th>
+                  <th class="py-2.5 px-2 text-center bg-amber-50/70">Phối hợp (Tổng)</th>
+                  <th class="py-2.5 px-2 text-center bg-amber-50/70">Phối hợp (Đã HT)</th>
+                </tr>
+              </thead>
+              <tbody id="reportByStaffBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: QUẢN TRỊ HỆ THỐNG (CHỈ VĂN PHÒNG SỞ) -->
+      <div id="tab-admin" class="hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+              <span class="font-bold text-sm text-slate-800">Tài khoản đơn vị</span>
+              <button type="button" onclick="openAdminUserModal()" class="px-2.5 py-1 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold cursor-pointer">+ Thêm TK</button>
+            </div>
+            <div class="overflow-x-auto max-h-80">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 border-b text-[11px] uppercase text-slate-600">
+                    <th class="py-2 px-3">Tài khoản</th>
+                    <th class="py-2 px-3">Đơn vị</th>
+                    <th class="py-2 px-2 text-center">Trạng thái</th>
+                    <th class="py-2 px-2 text-center">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUsersBody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-bold text-sm text-slate-800">Danh mục Phòng / Đơn vị</span>
+                <p class="text-[11px] text-slate-500">Dùng <strong>Tạm dừng</strong> khi thay đổi cơ cấu tổ chức; chỉ xóa khi chưa phát sinh nhiệm vụ, công chức, tài khoản.</p>
+              </div>
+              <button type="button" onclick="openAdminDeptModal()" class="px-2.5 py-1 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg text-xs font-semibold cursor-pointer">+ Thêm phòng</button>
+            </div>
+            <div class="overflow-x-auto max-h-80">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 border-b text-[11px] uppercase text-slate-600">
+                    <th class="py-2 px-3">Mã</th>
+                    <th class="py-2 px-3">Tên đơn vị</th>
+                    <th class="py-2 px-2 text-center">Trạng thái</th>
+                    <th class="py-2 px-2 text-center">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="adminDeptsBody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden lg:col-span-2">
+            <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-bold text-sm text-slate-800">Danh mục Công chức (Chủ trì / Phối hợp)</span>
+                <p class="text-[11px] text-slate-500">Chỉ cho phép xóa khi không phát sinh nhiệm vụ trong năm; dùng <strong>Tạm dừng</strong> khi công chức chuyển công tác.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="adminStaffFilterDept" class="border border-slate-300 rounded-lg px-2 py-1 text-xs bg-white text-slate-700">
+                  <option value="">-- Tất cả phòng --</option>
+                </select>
+                <input type="text" id="adminStaffSearch" placeholder="Tìm họ tên, email..." class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs bg-white text-slate-700" />
+                <button type="button" onclick="openAdminStaffModal()" class="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-semibold cursor-pointer">+ Thêm công chức</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto max-h-96">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 border-b text-[11px] uppercase text-slate-600">
+                    <th class="py-2 px-3">Họ và tên / Email</th>
+                    <th class="py-2 px-3">Chức vụ</th>
+                    <th class="py-2 px-3">Đơn vị</th>
+                    <th class="py-2 px-2 text-center">Trạng thái</th>
+                    <th class="py-2 px-2 text-center">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="adminStaffBody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+              <span class="font-bold text-sm text-slate-800">Danh mục Nhóm nhiệm vụ</span>
+              <button type="button" onclick="openAdminGroupModal()" class="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-semibold cursor-pointer">+ Thêm nhóm</button>
+            </div>
+            <div class="overflow-x-auto max-h-80">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 border-b text-[11px] uppercase text-slate-600">
+                    <th class="py-2 px-3">Mã</th>
+                    <th class="py-2 px-3">Tên nhóm nhiệm vụ</th>
+                  </tr>
+                </thead>
+                <tbody id="adminGroupsBody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: ĐÁNH GIÁ, XẾP LOẠI CÔNG CHỨC (THANG 100 ĐIỂM: 30 CHUNG + 70 NHIỆM VỤ) -->
+      <div id="tab-kpi" class="hidden space-y-4">
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-800 uppercase">Đánh giá, xếp loại công chức (Thang 100 điểm)</h2>
+              <p class="text-xs text-slate-500">Theo Quyết định ngày 01/11/2026 của Sở Nội vụ Sơn La • 30 điểm tiêu chí chung + 70 điểm kết quả thực hiện nhiệm vụ</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200">
+                <button type="button" data-kpisub="quarter" onclick="kpiSwitchSub('quarter')" class="kpi-sub-btn px-3 py-1.5 rounded-md font-semibold bg-white text-blue-800 shadow-xs cursor-pointer">Tổng hợp Quý (Mẫu 03)</button>
+                <button type="button" data-kpisub="ioffice" onclick="kpiSwitchSub('ioffice')" class="kpi-sub-btn px-3 py-1.5 rounded-md font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">Import Sổ VB đi iOffice</button>
+                <button type="button" data-kpisub="annual" onclick="kpiSwitchSub('annual')" class="kpi-sub-btn px-3 py-1.5 rounded-md font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">Tổng hợp Năm (Mẫu 02)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Thanh lọc kỳ & đơn vị -->
+          <div class="mt-3 pt-3 border-t border-slate-200 flex flex-wrap items-end gap-3 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Quý đánh giá</label>
+              <select id="kpiQuarter" onchange="kpiRefreshActiveSub()" class="border border-slate-300 rounded-lg px-3 py-1.5 bg-white font-semibold text-slate-800">
+                <option value="1">Quý I</option>
+                <option value="2">Quý II</option>
+                <option value="3">Quý III</option>
+                <option value="4" selected>Quý IV</option>
+              </select>
+            </div>
+            <div id="kpiDeptFilterWrap">
+              <label class="block font-semibold text-slate-600 mb-1">Phòng / Đơn vị</label>
+              <select id="kpiDeptFilter" onchange="kpiRefreshActiveSub()" class="border border-slate-300 rounded-lg px-3 py-1.5 bg-white font-medium text-slate-800 min-w-[220px]"></select>
+            </div>
+            <div class="flex-1"></div>
+            <div id="kpiQuarterExportBar" class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="kpiExportSummaryExcel('quarter')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold cursor-pointer border border-emerald-600">Xuất Excel Quý</button>
+              <button type="button" onclick="kpiExportBatchForm('mau03','html')" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-800 text-white rounded-lg font-semibold cursor-pointer border border-slate-700">In / PDF Mẫu 03 (Cả phòng)</button>
+              <button type="button" onclick="kpiExportBatchForm('mau03','doc')" class="px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-lg font-semibold cursor-pointer border border-blue-700">Tải Word Mẫu 03 (Cả phòng)</button>
+            </div>
+            <div id="kpiAnnualExportBar" class="hidden flex flex-wrap items-center gap-2">
+              <button type="button" onclick="kpiExportSummaryExcel('annual')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold cursor-pointer border border-emerald-600">Xuất Excel Năm</button>
+              <button type="button" onclick="kpiExportBatchForm('mau02','html')" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-800 text-white rounded-lg font-semibold cursor-pointer border border-slate-700">In / PDF Mẫu 02 (Cả phòng)</button>
+              <button type="button" onclick="kpiExportBatchForm('mau02','doc')" class="px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-lg font-semibold cursor-pointer border border-blue-700">Tải Word Mẫu 02 (Cả phòng)</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SUB 1: TỔNG HỢP QUÝ -->
+        <div id="kpi-sub-quarter" class="space-y-4">
+          <div id="kpiUnassignedTasksBox" class="hidden rounded-xl overflow-hidden shadow-sm" style="border:2px solid #dc2626;background:#fff7ed;"></div>
+          <div id="kpiQuarterAlertBanner" class="hidden rounded-xl px-4 py-2.5 text-xs font-semibold border"></div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="kpiQuarterCards"></div>
+          <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs border-collapse">
+                <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <tr>
+                    <th class="p-2.5 text-center w-10">STT</th>
+                    <th class="p-2.5 text-left">Công chức / Đơn vị</th>
+                    <th class="p-2.5 text-center">NV hệ thống</th>
+                    <th class="p-2.5 text-center">VB đi iOffice</th>
+                    <th class="p-2.5 text-center">Chứng từ KT</th>
+                    <th class="p-2.5 text-right">SP quy đổi</th>
+                    <th class="p-2.5 text-center">SL / CL / TĐ</th>
+                    <th class="p-2.5 text-right">Điểm 70</th>
+                    <th class="p-2.5 text-right">Điểm 30</th>
+                    <th class="p-2.5 text-right">Tổng (100)</th>
+                    <th class="p-2.5 text-left">Xếp loại</th>
+                    <th class="p-2.5 text-center">Trạng thái</th>
+                    <th class="p-2.5 text-center w-44">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="kpiQuarterTbody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- SUB 2: IMPORT SỔ VĂN BẢN ĐI iOFFICE -->
+        <div id="kpi-sub-ioffice" class="hidden space-y-4">
+          <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3 text-xs">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-800">Import Sổ thống kê Văn bản đi từ VNPT-iOffice (.xls)</h3>
+                <p class="text-slate-500 mt-0.5">Hệ thống tự động loại trừ các văn bản trùng số ký hiệu đã phản hồi trên hệ thống nhiệm vụ, gợi ý nhóm N1–N5 theo PL4 và gắn cờ lỗi chất lượng với văn bản có "thay thế bản đã gửi", "bản gửi lại", "đính chính", "thu hồi, hủy bỏ".</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <input type="file" id="kpiIofficeFile" accept=".xls,.html,.htm" class="text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-slate-50" />
+                <button type="button" onclick="kpiPreviewIofficeFile()" class="px-3.5 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-lg font-semibold cursor-pointer border border-purple-700">Phân tích file</button>
+              </div>
+            </div>
+
+            <div id="kpiIofficePreviewWrap" class="hidden space-y-3 pt-3 border-t border-slate-200">
+              <div id="kpiIofficeStats" class="flex flex-wrap gap-2"></div>
+              <div id="kpiPreviewFilterBar" class="flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+                <div class="flex flex-wrap items-center gap-2">
+                  <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                    <input type="checkbox" id="kpiIofficeAutoCreateStaff" checked />
+                    <span>Tự động thêm công chức mới nếu tên chưa có trong danh mục</span>
+                  </label>
+                  <span class="text-slate-300">|</span>
+                  <span class="font-semibold text-slate-600">Đặt nhóm hàng loạt (dòng hợp lệ):</span>
+                  <select id="kpiBulkGroupSelect" class="border border-slate-300 rounded px-2 py-1 bg-white">
+                    <option value="N1">N1 (x1)</option>
+                    <option value="N2" selected>N2 (x2)</option>
+                    <option value="N3">N3 (x3)</option>
+                    <option value="N4">N4 (x4)</option>
+                    <option value="N5">N5 (x5)</option>
+                  </select>
+                  <button type="button" onclick="kpiApplyBulkGroup()" class="px-2.5 py-1 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded font-semibold cursor-pointer">Áp dụng</button>
+                </div>
+                <button type="button" onclick="kpiCommitIofficeImport()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold cursor-pointer border border-emerald-600">Lưu vào kỳ đánh giá</button>
+              </div>
+              <div class="overflow-x-auto max-h-[460px] border border-slate-200 rounded-lg">
+                <table class="w-full text-xs border-collapse">
+                  <thead class="bg-slate-100 text-slate-700 sticky top-0">
+                    <tr>
+                      <th class="p-2 text-center">Tính</th>
+                      <th class="p-2 text-left">Số, ký hiệu</th>
+                      <th class="p-2 text-center">Ngày</th>
+                      <th class="p-2 text-left">Trích yếu nội dung &amp; Nhãn VB căn cứ</th>
+                      <th class="p-2 text-left">Người soạn thảo (Ghép CC)</th>
+                      <th class="p-2 text-center">Nhóm (N1-N5)</th>
+                      <th class="p-2 text-center">Lỗi chất lượng</th>
+                      <th class="p-2 text-left">Trạng thái</th>
+                      <th class="p-2 text-center" style="min-width:148px;">Đối chiếu NV giao</th>
+                    </tr>
+                  </thead>
+                  <tbody id="kpiIofficePreviewTbody" class="divide-y divide-slate-200"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-xs font-bold uppercase text-slate-700">Danh sách Văn bản đi tự sinh đã lưu trong kỳ</h3>
+                <span id="kpiSavedIofficeCount" class="text-xs font-semibold text-blue-700">0 văn bản</span>
+                <button type="button" id="kpiBulkDeleteSavedBtn" onclick="kpiBulkDeleteSavedIofficeDocs()" disabled class="px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;opacity:0.5;">Xóa đã chọn (0)</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                <div id="kpiSavedFilterBar" class="flex flex-wrap items-center gap-1"></div>
+                <label class="inline-flex items-center gap-1 font-semibold text-slate-600 cursor-pointer ml-1">
+                  <input type="checkbox" id="kpiSavedShowExcluded" onchange="kpiRefreshActiveSub()" />
+                  <span>Hiện VB đã ghép/chuyển NV</span>
+                </label>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs border-collapse">
+                <thead class="bg-slate-100 text-slate-700 border-b">
+                  <tr>
+                    <th class="p-2 text-center w-8">
+                      <input type="checkbox" id="kpiSavedSelectAll" onchange="kpiToggleSelectAllSaved(this.checked)" title="Chọn / Bỏ chọn tất cả dòng đang hiển thị" class="cursor-pointer" />
+                    </th>
+                    <th class="p-2 text-center w-10">STT</th>
+                    <th class="p-2 text-left">Số, ký hiệu</th>
+                    <th class="p-2 text-center">Ngày</th>
+                    <th class="p-2 text-left">Trích yếu &amp; Nhãn VB căn cứ</th>
+                    <th class="p-2 text-left">Công chức</th>
+                    <th class="p-2 text-center">Nhóm</th>
+                    <th class="p-2 text-center">Lỗi CL (lần)</th>
+                    <th class="p-2 text-center">Chậm (lần)</th>
+                    <th class="p-2 text-center" style="min-width:155px;">Đối chiếu NV giao</th>
+                    <th class="p-2 text-center w-14">Xóa</th>
+                  </tr>
+                </thead>
+                <tbody id="kpiSavedIofficeTbody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- SUB 3: TỔNG HỢP NĂM (MẪU SỐ 02) -->
+        <div id="kpi-sub-annual" class="hidden space-y-4">
+          <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs border-collapse">
+                <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <tr>
+                    <th class="p-2.5 text-center w-10">STT</th>
+                    <th class="p-2.5 text-left">Công chức / Đơn vị</th>
+                    <th class="p-2.5 text-right">Quý I</th>
+                    <th class="p-2.5 text-right">Quý II</th>
+                    <th class="p-2.5 text-right bg-blue-50/70">TB 6 tháng</th>
+                    <th class="p-2.5 text-right">Quý III</th>
+                    <th class="p-2.5 text-right">Quý IV</th>
+                    <th class="p-2.5 text-right bg-emerald-50/70">TB Cả năm</th>
+                    <th class="p-2.5 text-left">Tự xếp loại</th>
+                    <th class="p-2.5 text-left">Xếp loại GĐ Sở</th>
+                    <th class="p-2.5 text-center w-44">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="kpiAnnualTbody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MODAL 1: THÊM / SỬA NHIỆM VỤ + LẶP LẠI THÁNG/QUÝ + iOFFICE -->
+  <div id="modalTaskForm" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full overflow-hidden border border-slate-200 max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-[#1a4373] text-white flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-sm sm:text-base flex items-center gap-2" id="modalTaskFormTitle"><span>Thêm nhiệm vụ mới</span></h3>
+        <button type="button" onclick="closeModal('modalTaskForm')" class="text-white/80 hover:text-white text-lg cursor-pointer bg-white/10 px-2 rounded">✕</button>
+      </div>
+
+      <form id="formTask" class="p-5 space-y-4 text-xs overflow-y-auto flex-1">
+        <input type="hidden" id="editTaskId" />
+        <input type="hidden" id="editTaskRecurrenceId" />
+
+        <div id="iofficePasteSection" class="bg-purple-50/80 border border-purple-200 rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-purple-900">Dán nhanh từ VNPT-iOffice (Ctrl+A → Ctrl+C bên iOffice rồi Ctrl+V vào đây)</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="parseFromPasteBoxNow()" class="px-2.5 py-1 bg-white hover:bg-purple-100 text-purple-800 border border-purple-300 rounded-lg text-[11px] font-semibold cursor-pointer">Phân tích</button>
+              <button type="button" onclick="readFromClipboardToForm(false)" class="px-2.5 py-1 bg-purple-700 hover:bg-purple-800 text-white rounded-lg text-[11px] font-semibold cursor-pointer">Đọc bộ nhớ tạm</button>
+            </div>
+          </div>
+          <textarea id="quickIOfficePasteBox" rows="2" placeholder="Dán toàn bộ trang văn bản VNPT-iOffice (kèm Bút phê lãnh đạo) để tự điền Số ký hiệu, Trích yếu, Hạn xử lý, Đơn vị chủ trì/phối hợp và Chuyên viên tham mưu..." class="w-full bg-white border border-purple-200 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-700"></textarea>
+          <div id="iofficeParseSummary" class="hidden text-[11px] bg-white border border-purple-200 rounded-lg px-2.5 py-1.5 text-purple-900"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nguồn giao nhiệm vụ <span class="text-rose-600">*</span></label>
+            <select id="taskSource" required class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium bg-white"></select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Số, ký hiệu / Mã nhiệm vụ <span class="text-rose-600">*</span></label>
+            <input type="text" id="taskCode" required placeholder="VD: 3450/UBND-NC hoặc NB-TCCB-02" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Nội dung nhiệm vụ <span class="text-rose-600">*</span></label>
+          <textarea id="taskTitle" rows="3" required placeholder="Nhập trích yếu / nội dung nhiệm vụ cần thực hiện..." class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div id="taskDeptField">
+            <label class="block font-semibold text-slate-700 mb-1">Phòng chủ trì (01 phòng duy nhất) <span class="text-rose-600">*</span></label>
+            <select id="taskDept" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium bg-white"></select>
+          </div>
+          <div id="taskGroupField">
+            <label class="block font-semibold text-slate-700 mb-1">Nhóm nhiệm vụ (PL1 - Tiêu chí 70 điểm)</label>
+            <select id="taskGroup" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium bg-white"></select>
+          </div>
+          <div id="taskGroupOtherDeptNote" class="hidden flex items-center rounded-lg px-3 py-2 text-[11px] font-medium" style="background:#f8fafc;border:1px dashed #cbd5e1;color:#475569;">
+            Phòng chủ trì sẽ tự phân loại nhóm nhiệm vụ (PL1) và phân công chuyên viên thực hiện.
+          </div>
+        </div>
+
+        <!-- PHÒNG PHỐI HỢP (KHI VPS GIAO NHIỆM VỤ) -->
+        <div id="taskCoordDeptsSection" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-700">Phòng / Đơn vị phối hợp</span>
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 cursor-pointer select-none">
+              <input type="checkbox" id="taskCoordDeptsSelectAll" class="cursor-pointer" />
+              <span>Chọn tất cả</span>
+            </label>
+          </div>
+          <div id="taskCoordDeptsList" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+        </div>
+
+        <!-- PHÂN CÔNG CÔNG CHỨC TRỰC TIẾP (CHO VPS THÊM NV CỦA VPS & CÁC PHÒNG CHUYÊN MÔN) -->
+        <div id="taskInlineAssignSection" class="hidden bg-sky-50/70 border border-sky-200 rounded-xl p-3 space-y-2.5">
+          <span class="font-bold text-sky-900 block">Phân công công chức chủ trì &amp; phối hợp</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Công chức chủ trì (01 người)</label>
+              <select id="taskInlineLeadStaff" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-medium"></select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Hạn nội bộ chủ trì (tùy chọn)</label>
+              <input type="date" id="taskInlineLeadDue" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+            </div>
+          </div>
+          <div class="bg-white/70 border border-amber-200 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-amber-900 text-[11px]">Công chức phối hợp</span>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 cursor-pointer select-none">
+                <input type="checkbox" id="taskInlineCoordsSelectAll" class="cursor-pointer" />
+                <span>Chọn tất cả</span>
+              </label>
+            </div>
+            <div id="taskInlineCoordList" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Ngày giao nhiệm vụ <span class="text-rose-600">*</span></label>
+            <input type="date" id="taskStartDate" required class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="taskDueDate" class="font-semibold text-slate-700">Hạn hoàn thành <span id="dueReqMark" class="text-rose-600">*</span></label>
+              <label class="inline-flex items-center gap-1 text-[11px] font-medium text-blue-700 cursor-pointer">
+                <input type="checkbox" id="taskNoDeadline" />
+                <span>Không thời hạn</span>
+              </label>
+            </div>
+            <input type="date" id="taskDueDate" required class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Ghi chú</label>
+          <input type="text" id="taskNote" placeholder="Ghi chú bổ sung (tùy chọn)..." class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+
+        <!-- CẤU HÌNH LẶP LẠI TỰ ĐỘNG -->
+        <div id="recurrenceSection" class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5 space-y-3">
+          <label class="inline-flex items-center gap-2 font-bold text-indigo-900 cursor-pointer">
+            <input type="checkbox" id="recEnabled" />
+            <span>Kích hoạt lặp lại định kỳ (Tháng / Quý)</span>
+          </label>
+          <div id="recOptions" class="hidden space-y-3 pt-2 border-t border-indigo-200/80">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block font-semibold text-indigo-900 mb-1">Chu kỳ lặp</label>
+                <select id="recFrequency" class="w-full border border-indigo-300 rounded-lg px-2.5 py-1.5 bg-white font-medium">
+                  <option value="monthly">Theo tháng (+1 tháng)</option>
+                  <option value="quarterly" selected>Theo quý (+3 tháng)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-indigo-900 mb-1">Số kỳ sinh ra</label>
+                <input type="number" id="recCount" min="2" max="24" value="4" class="w-full border border-indigo-300 rounded-lg px-2.5 py-1.5 bg-white" />
+              </div>
+              <div>
+                <label class="block font-semibold text-indigo-900 mb-1">Ngày kết thúc (tùy chọn)</label>
+                <input type="date" id="recEndDate" class="w-full border border-indigo-300 rounded-lg px-2.5 py-1.5 bg-white" />
+              </div>
+            </div>
+            <div class="bg-white border border-indigo-200 rounded-lg p-2.5">
+              <p class="font-semibold text-indigo-800 text-[11px] mb-1">Xem trước lịch hạn hoàn thành sẽ được sinh (tự xử lý ngày 29/30/31 cuối tháng):</p>
+              <div id="recPreviewList" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHẠM VI SỬA NHIỆM VỤ ĐỊNH KỲ -->
+        <div id="editRecurrenceScopeSection" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
+          <p class="font-bold text-amber-900">Nhiệm vụ này thuộc chuỗi định kỳ. Chọn phạm vi áp dụng:</p>
+          <div class="flex flex-wrap gap-4">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium">
+              <input type="radio" name="updateScope" value="single" checked /> Chỉ sửa riêng kỳ hiện tại
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium">
+              <input type="radio" name="updateScope" value="future" /> Cập nhật kỳ hiện tại và các kỳ tương lai (không đổi kỳ cũ)
+            </label>
+          </div>
+          <div>
+            <button type="button" onclick="stopRecurrenceFromModal()" class="px-2.5 py-1 bg-white hover:bg-rose-50 text-rose-700 border border-rose-300 rounded-lg text-[11px] font-semibold cursor-pointer">
+              Ngừng lặp lại (giữ nguyên các kỳ đã sinh)
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modalTaskForm')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold cursor-pointer border">Hủy bỏ</button>
+          <button type="submit" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg font-semibold shadow-sm cursor-pointer border border-blue-700">Lưu nhiệm vụ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: PHÂN CÔNG 1 NGƯỜI CHỦ TRÌ & NHIỀU NGƯỜI PHỐI HỢP -->
+  <div id="modalAssignments" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full overflow-hidden border border-slate-200 max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 bg-sky-700 text-white flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-sm sm:text-base">Phân công Công chức &amp; Phân loại Nhóm nhiệm vụ (PL1)</h3>
+        <button type="button" onclick="closeModal('modalAssignments')" class="text-white/80 hover:text-white text-lg cursor-pointer bg-white/10 px-2 rounded">✕</button>
+      </div>
+
+      <form id="formAssignments" class="p-5 space-y-4 text-xs overflow-y-auto flex-1">
+        <input type="hidden" id="assignTaskId" />
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3">
+          <span class="font-bold text-sky-800 block mb-0.5">Nhiệm vụ:</span>
+          <p id="assignTaskTitle" class="text-slate-800 font-medium"></p>
+        </div>
+
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3">
+          <label class="block font-bold text-indigo-900 uppercase text-[11px] mb-1.5">Phân loại Nhóm nhiệm vụ (PL1 - Tiêu chí 70 điểm)</label>
+          <select id="assignTaskGroup" class="w-full border border-indigo-300 rounded-lg px-3 py-2 bg-white font-medium text-slate-800"></select>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+          <h4 class="font-bold text-slate-800 uppercase text-[11px]">1. Công chức chịu trách nhiệm chính (01 người duy nhất)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Chọn công chức chủ trì</label>
+              <select id="assignLeadStaff" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white font-medium"></select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Thời hạn nội bộ (tùy chọn)</label>
+              <input type="date" id="assignLeadDue" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nội dung / Yêu cầu chỉ đạo</label>
+            <input type="text" id="assignLeadDetail" placeholder="VD: Chủ trì tham mưu dự thảo, trình lãnh đạo phòng..." class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white" />
+          </div>
+        </div>
+
+        <div class="bg-amber-50/50 border border-amber-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-amber-900 uppercase text-[11px]">2. Công chức phối hợp (Không tạo trùng nhiệm vụ chính)</h4>
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 cursor-pointer select-none">
+              <input type="checkbox" id="assignCoordsSelectAll" class="cursor-pointer" />
+              <span>Chọn tất cả</span>
+            </label>
+          </div>
+          <div id="coordinatorsList" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-amber-200/70">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Thời hạn phối hợp (tùy chọn)</label>
+              <input type="date" id="assignCoordDue" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Nội dung phối hợp (tùy chọn)</label>
+              <input type="text" id="assignCoordDetail" placeholder="VD: Phối hợp rà soát số liệu, góp ý dự thảo..." class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modalAssignments')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold cursor-pointer border">Đóng</button>
+          <button type="submit" class="px-4 py-2 bg-sky-700 hover:bg-sky-800 text-white rounded-lg font-semibold shadow-sm cursor-pointer border border-sky-700">Lưu phân công</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: CẬP NHẬT KẾT QUẢ, XÁC NHẬN VPS & LỊCH SỬ -->
+  <div id="modalResult" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-4xl w-full overflow-hidden border border-slate-200 max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-amber-600 text-white flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-sm sm:text-base">Kết quả thực hiện, Xác nhận &amp; Lịch sử xử lý</h3>
+        <button type="button" onclick="closeModal('modalResult')" class="text-white/80 hover:text-white text-lg cursor-pointer bg-white/10 px-2 rounded">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1 space-y-4 text-xs">
+        <input type="hidden" id="resTaskId" />
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span id="resTaskCode" class="font-bold bg-slate-200 text-slate-800 px-2 py-0.5 rounded"></span>
+            <span id="resTaskSource"></span>
+            <span id="resTaskStatus"></span>
+            <span id="resTaskMeta" class="text-slate-500"></span>
+          </div>
+          <h4 id="resTaskTitle" class="text-sm font-bold text-slate-800"></h4>
+          <div id="resRevisionBanner" class="hidden mt-2 bg-rose-50 border border-rose-200 text-rose-800 rounded-lg px-3 py-2 font-medium"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="space-y-4">
+            <form id="formResult" class="space-y-3">
+              <h5 class="font-bold uppercase text-slate-600 border-b pb-1.5">Cập nhật kết quả thực hiện</h5>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Nội dung kết quả thực hiện <span class="text-rose-600">*</span></label>
+                <textarea id="resContent" rows="4" required placeholder="Ghi rõ kết quả thực hiện, số hiệu văn bản đã ban hành hoặc tiến độ..." class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Ngày hoàn thành <span class="text-slate-400 font-normal">(Để trống nếu đang thực hiện)</span></label>
+                <div class="flex items-center gap-2">
+                  <input type="date" id="resCompletionDate" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 bg-white" />
+                  <button type="button" onclick="setResToday()" class="px-2.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg font-semibold cursor-pointer">Hôm nay</button>
+                  <button type="button" onclick="document.getElementById('resCompletionDate').value=''" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-300 rounded-lg cursor-pointer" title="Xóa ngày hoàn thành">✕</button>
+                </div>
+                <p id="resModeHint" class="mt-1 text-[11px] text-slate-500"></p>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Ghi chú</label>
+                <input type="text" id="resNote" placeholder="Ghi chú kèm theo (nếu có)..." class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              </div>
+              <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold shadow-sm cursor-pointer border border-emerald-600">Lưu kết quả</button>
+            </form>
+
+            <div id="vpsConfirmBox" class="hidden bg-purple-50 border border-purple-200 rounded-xl p-3.5 space-y-3">
+              <h5 class="font-bold uppercase text-purple-900">Văn phòng Sở kiểm tra &amp; xác nhận</h5>
+              <div id="vpsApprovedReviewBanner" class="hidden bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-3 py-2 text-[11px]"></div>
+              <div>
+                <label class="block font-semibold text-purple-900 mb-1">Nội dung kết quả phòng đã phản hồi <span class="text-purple-600 font-normal">(VPS có thể chỉnh sửa)</span></label>
+                <textarea id="vpsConfirmResultContent" rows="4" placeholder="Nội dung kết quả thực hiện của phòng..." class="w-full bg-white border border-purple-300 rounded-lg px-3 py-2"></textarea>
+              </div>
+              <div>
+                <label class="block font-semibold text-purple-900 mb-1">Ngày hoàn thành</label>
+                <div class="flex items-center gap-2">
+                  <input type="date" id="vpsConfirmCompletionDate" class="flex-1 bg-white border border-purple-300 rounded-lg px-3 py-2" />
+                  <button type="button" onclick="setVpsConfirmToday()" class="px-2.5 py-2 bg-purple-100 hover:bg-purple-200 text-purple-800 border border-purple-300 rounded-lg font-semibold cursor-pointer">Hôm nay</button>
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold text-purple-900 mb-1">Ý kiến xác nhận / Lý do trả về yêu cầu bổ sung</label>
+                <textarea id="vpsConfirmNote" rows="2" placeholder="Nhập ghi chú xác nhận hoặc lý do trả về yêu cầu phòng bổ sung..." class="w-full bg-white border border-purple-300 rounded-lg px-3 py-2"></textarea>
+              </div>
+              <div id="vpsConfirmActions" class="grid grid-cols-2 gap-2">
+                <button type="button" id="btnVpsApprove" onclick="submitVpsConfirm('approved')" class="py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold cursor-pointer border border-emerald-600">Xác nhận hoàn thành</button>
+                <button type="button" id="btnVpsReturn" onclick="submitVpsConfirm('revision_requested')" class="py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-semibold cursor-pointer border border-rose-600">Trả về / Yêu cầu bổ sung</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col">
+            <h5 class="font-bold uppercase text-slate-600 border-b pb-1.5 mb-2.5 flex items-center justify-between">
+              <span>Lịch sử cập nhật &amp; xác nhận</span>
+              <span id="resLogCount" class="text-[11px] font-normal text-slate-400">0 lượt</span>
+            </h5>
+            <div id="resLogsContainer" class="space-y-2 overflow-y-auto max-h-[340px] pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: NHÂN BẢN NHIỆM VỤ -->
+  <div id="modalClone" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden border border-slate-200 max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-indigo-700 text-white flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-sm">Nhân bản nhiệm vụ</h3>
+        <button type="button" onclick="closeModal('modalClone')" class="text-white/80 hover:text-white cursor-pointer bg-white/10 px-2 rounded">✕</button>
+      </div>
+      <form id="formClone" class="p-5 space-y-3.5 text-xs overflow-y-auto flex-1">
+        <input type="hidden" id="cloneTaskId" />
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1">
+          <div class="font-bold text-slate-800" id="cloneOrigTitle"></div>
+          <div class="text-[11px] text-slate-500" id="cloneOrigDates"></div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Số, ký hiệu kỳ mới <span class="text-rose-600">*</span></label>
+          <input type="text" id="cloneCode" required class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Cộng nhanh hạn hoàn thành</label>
+          <select id="cloneShiftMonths" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+            <option value="1">+1 Tháng</option>
+            <option value="3">+1 Quý (3 tháng)</option>
+            <option value="0">Giữ nguyên hạn cũ</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Ngày giao kỳ mới <span class="text-rose-600">*</span></label>
+            <input type="date" id="cloneStartDate" required class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="cloneDueDate" class="font-semibold text-slate-700">Hạn HT kỳ mới <span id="cloneDueReqMark" class="text-rose-600">*</span></label>
+              <label class="inline-flex items-center gap-1 text-[11px] font-medium text-blue-700 cursor-pointer">
+                <input type="checkbox" id="cloneNoDeadline" />
+                <span>Không thời hạn</span>
+              </label>
+            </div>
+            <input type="date" id="cloneDueDate" required class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white" />
+          </div>
+        </div>
+
+        <!-- CẤU HÌNH LẶP LẠI TỰ ĐỘNG KHI NHÂN BẢN -->
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5 space-y-3">
+          <label class="inline-flex items-center gap-2 font-bold text-indigo-900 cursor-pointer">
+            <input type="checkbox" id="cloneRecEnabled" />
+            <span>Kích hoạt lặp lại định kỳ (Tháng / Quý)</span>
+          </label>
+          <div id="cloneRecOptions" class="hidden space-y-3 pt-2 border-t border-indigo-200/80">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block font-semibold text-indigo-900 mb-1">Chu kỳ lặp</label>
+                <select id="cloneRecFrequency" class="w-full border border-indigo-300 rounded-lg px-2 py-1.5 bg-white font-medium">
+                  <option value="monthly">Theo tháng (+1 tháng)</option>
+                  <option value="quarterly" selected>Theo quý (+3 tháng)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-indigo-900 mb-1">Số kỳ sinh ra</label>
+                <input type="number" id="cloneRecCount" min="2" max="24" value="4" class="w-full border border-indigo-300 rounded-lg px-2 py-1.5 bg-white" />
+              </div>
+              <div>
+                <label class="block font-semibold text-indigo-900 mb-1">Ngày kết thúc (tùy chọn)</label>
+                <input type="date" id="cloneRecEndDate" class="w-full border border-indigo-300 rounded-lg px-2 py-1.5 bg-white" />
+              </div>
+            </div>
+            <div class="bg-white border border-indigo-200 rounded-lg p-2.5">
+              <p class="font-semibold text-indigo-800 text-[11px] mb-1">Xem trước lịch hạn hoàn thành sẽ được sinh (tự xử lý ngày 29/30/31 cuối tháng):</p>
+              <div id="cloneRecPreviewList" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modalClone')" class="px-4 py-2 bg-slate-100 rounded-lg font-semibold cursor-pointer border">Hủy</button>
+          <button type="submit" class="px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg font-semibold cursor-pointer border border-indigo-700">Nhân bản</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: ĐỔI MẬT KHẨU -->
+  <div id="modalChangePassword" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full overflow-hidden border border-slate-200">
+      <div class="px-5 py-4 bg-slate-800 text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm">Đổi mật khẩu</h3>
+        <button type="button" onclick="closeModal('modalChangePassword')" class="text-white/80 hover:text-white cursor-pointer bg-white/10 px-2 rounded">✕</button>
+      </div>
+      <form id="formChangePassword" class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Mật khẩu hiện tại</label>
+          <input type="password" id="oldPassword" required class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+          <input type="password" id="newPassword" required minlength="6" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <div class="pt-2 border-t flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modalChangePassword')" class="px-4 py-2 bg-slate-100 rounded-lg font-semibold cursor-pointer border">Hủy</button>
+          <button type="submit" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg font-semibold cursor-pointer border border-blue-700">Cập nhật</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 6: QUẢN TRỊ NHANH -->
+  <div id="modalAdminEntity" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="px-5 py-4 bg-[#1a4373] text-white flex items-center justify-between">
+        <h3 id="adminModalTitle" class="font-bold text-sm">Quản trị</h3>
+        <button type="button" onclick="closeModal('modalAdminEntity')" class="text-white/80 hover:text-white cursor-pointer bg-white/10 px-2 rounded">✕</button>
+      </div>
+      <form id="formAdminEntity" class="p-5 space-y-3 text-xs">
+        <div id="adminModalFields" class="space-y-3"></div>
+        <div class="pt-2 border-t flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modalAdminEntity')" class="px-4 py-2 bg-slate-100 rounded-lg font-semibold cursor-pointer border">Hủy</button>
+          <button type="submit" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg font-semibold cursor-pointer border border-blue-700">Lưu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL KPI 1: CHI TIẾT ĐÁNH GIÁ QUÝ & NHẬP 3 NGUỒN ĐIỂM (MẪU SỐ 03) -->
+  <div id="modalKpiDetail" onclick="if(event.target===this)closeModal('modalKpiDetail')" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-3" style="background:rgba(15,23,42,0.55);">
+    <div class="bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-200 flex flex-col" style="max-width:1240px;width:96vw;height:92vh;max-height:92vh;">
+      <div class="px-5 py-3.5 flex items-center justify-between shrink-0" style="background:#0f294a;color:#ffffff;">
+        <div>
+          <h3 class="font-bold text-sm sm:text-base" id="kpiModalTitle" style="margin:0;color:#ffffff;">Chi tiết đánh giá công chức</h3>
+          <p class="text-[11px]" id="kpiModalSubtitle" style="margin:2px 0 0 0;color:#fde68a;"></p>
+        </div>
+        <button type="button" onclick="closeModal('modalKpiDetail')" class="px-3 py-1.5 rounded-lg font-bold text-xs cursor-pointer" style="background:#ef4444;color:#ffffff;border:1px solid #dc2626;" title="Đóng biểu chấm điểm (Esc)">✕ Đóng</button>
+      </div>
+
+      <!-- Thanh điểm trực tiếp -->
+      <div id="kpiModalScoreBar" class="px-5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs shrink-0"></div>
+
+      <!-- Tab trong modal -->
+      <div class="px-5 pt-2.5 bg-white border-b border-slate-200 flex items-center gap-2 text-xs shrink-0">
+        <button type="button" data-kpimodaltab="sources" onclick="kpiSwitchModalTab('sources')" class="kpi-mtab px-3.5 py-2 font-bold border-b-2 border-blue-700 text-blue-800 cursor-pointer">1. Chi tiết 3 nguồn 70 điểm &amp; Chứng từ KT</button>
+        <button type="button" data-kpimodaltab="mau03" onclick="kpiSwitchModalTab('mau03')" class="kpi-mtab px-3.5 py-2 font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 cursor-pointer">2. Chấm 30 điểm chung &amp; Chốt Mẫu 03</button>
+      </div>
+
+      <div class="p-5 text-xs space-y-5" style="flex:1 1 auto;min-height:0;overflow-y:auto;">
+        <div id="kpiModalPaneSources" class="space-y-5"></div>
+        <div id="kpiModalPaneMau03" class="hidden space-y-4"></div>
+      </div>
+
+      <div class="px-5 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs shrink-0">
+        <span class="text-slate-500">Mẹo: Nhấn phím <strong>Esc</strong> hoặc bấm ra ngoài khung để đóng nhanh.</span>
+        <button type="button" onclick="closeModal('modalKpiDetail')" class="px-4 py-1.5 bg-slate-700 hover:bg-slate-800 text-white rounded-lg font-semibold cursor-pointer" style="border:1px solid #334155;">Đóng biểu chấm điểm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KPI 2: PHIẾU XẾP LOẠI NĂM (MẪU SỐ 02) -->
+  <div id="modalKpiAnnual" onclick="if(event.target===this)closeModal('modalKpiAnnual')" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4" style="background:rgba(15,23,42,0.55);">
+    <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full overflow-hidden border border-slate-200 flex flex-col" style="max-height:90vh;">
+      <div class="px-5 py-3.5 flex items-center justify-between shrink-0" style="background:#065f46;color:#ffffff;">
+        <h3 class="font-bold text-sm" id="kpiAnnualModalTitle" style="margin:0;color:#ffffff;">Xếp loại chất lượng cả năm (Mẫu số 02)</h3>
+        <button type="button" onclick="closeModal('modalKpiAnnual')" class="px-3 py-1 rounded-lg font-bold text-xs cursor-pointer" style="background:#ef4444;color:#ffffff;border:1px solid #dc2626;">✕ Đóng</button>
+      </div>
+      <form id="formKpiAnnual" class="p-5 space-y-3 text-xs" style="flex:1 1 auto;min-height:0;overflow-y:auto;"></form>
+    </div>
+  </div>
+
+  <!-- MODAL KPI 3 (LỚP 1): GHÉP VĂN BẢN ĐI VÀO NHIỆM VỤ ĐANG CÓ -->
+  <div id="modalKpiLinkTask" onclick="if(event.target===this)closeModal('modalKpiLinkTask')" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" style="background:rgba(15,23,42,0.55);">
+    <div class="bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-200 flex flex-col" style="max-width:780px;width:95vw;max-height:90vh;">
+      <div class="px-5 py-3.5 flex items-center justify-between shrink-0" style="background:#1d4ed8;color:#ffffff;">
+        <div>
+          <h3 class="font-bold text-sm" style="margin:0;color:#ffffff;">Ghép Văn bản đi vào Nhiệm vụ đang có (Lớp 1)</h3>
+          <p class="text-[11px]" style="margin:2px 0 0 0;color:#dbeafe;">Cập nhật kết quả cho nhiệm vụ hệ thống và tự động loại văn bản đi này khỏi Nguồn 2 để không tính trùng</p>
+        </div>
+        <button type="button" onclick="closeModal('modalKpiLinkTask')" class="px-3 py-1 rounded-lg font-bold text-xs cursor-pointer" style="background:#ef4444;color:#ffffff;border:1px solid #dc2626;">✕ Đóng</button>
+      </div>
+      <div id="kpiLinkTaskBody" class="p-5 space-y-4 text-xs" style="flex:1 1 auto;min-height:0;overflow-y:auto;"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 text-xs shrink-0">
+        <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+          <input type="checkbox" id="kpiLinkMarkCompleted" checked />
+          <span>Tự động hoàn thành nhiệm vụ &amp; ghi ngày hoàn thành theo ngày VB đi</span>
+        </label>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeModal('modalKpiLinkTask')" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold cursor-pointer border">Hủy</button>
+          <button type="button" onclick="kpiSubmitLinkTask()" class="px-4 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-lg font-bold cursor-pointer" style="border:1px solid #1d4ed8;">Xác nhận ghép NV</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KPI 4 (LỚP 2): CHUYỂN HỒI TỐ VĂN BẢN ĐI THÀNH NHIỆM VỤ GIAO -->
+  <div id="modalKpiConvertTask" onclick="if(event.target===this)closeModal('modalKpiConvertTask')" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" style="background:rgba(15,23,42,0.55);">
+    <div class="bg-white rounded-2xl shadow-2xl overflow-hidden border border-slate-200 flex flex-col" style="max-width:720px;width:95vw;max-height:90vh;">
+      <div class="px-5 py-3.5 flex items-center justify-between shrink-0" style="background:#b45309;color:#ffffff;">
+        <div>
+          <h3 class="font-bold text-sm" style="margin:0;color:#ffffff;">Chuyển hồi tố Văn bản đi thành Nhiệm vụ giao (Lớp 2)</h3>
+          <p class="text-[11px]" style="margin:2px 0 0 0;color:#fef3c7;">Tạo nhiệm vụ giao Nguồn 1 đã hoàn thành (có văn bản căn cứ &amp; hạn xử lý) và tự loại khỏi Nguồn 2</p>
+        </div>
+        <button type="button" onclick="closeModal('modalKpiConvertTask')" class="px-3 py-1 rounded-lg font-bold text-xs cursor-pointer" style="background:#ef4444;color:#ffffff;border:1px solid #dc2626;">✕ Đóng</button>
+      </div>
+      <form id="formKpiConvertTask" onsubmit="kpiSubmitConvertTask(event)" class="p-5 space-y-3 text-xs" style="flex:1 1 auto;min-height:0;overflow-y:auto;"></form>
+    </div>
+  </div>
+
+  <script src="/app.js?v=20261222e"></script>
+  <script src="/kpi.js?v=20261222g"></script>
+  <script src="/pl_data.js?v=20261222a"></script>
+  <script src="/pl_drawer.js?v=20261222a"></script>
+</body>
+</html>

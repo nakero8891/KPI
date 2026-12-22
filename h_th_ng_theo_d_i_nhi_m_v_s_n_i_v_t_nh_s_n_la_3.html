@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Theo dõi Nhiệm vụ - Sở Nội vụ tỉnh Sơn La</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #1e293b;
+        }
+        /* Thanh cuộn tinh gọn */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Kiểu hiển thị khi In báo cáo */
+        @media print {
+            body {
+                background-color: #fff !important;
+                font-size: 12px;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .shadow-sm, .shadow-md, .shadow-lg {
+                box-shadow: none !important;
+            }
+            table {
+                border-collapse: collapse !important;
+                width: 100% !important;
+            }
+            th, td {
+                border: 1px solid #334155 !important;
+                padding: 6px !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Tiêu đề chỉ hiển thị khi In báo cáo -->
+    <div class="hidden print-only p-4 mb-2 border-b-2 border-slate-800">
+        <div class="flex justify-between items-start">
+            <div class="text-center">
+                <p class="font-bold uppercase text-xs">UBND TỈNH SƠN LA</p>
+                <p class="font-bold uppercase text-sm underline">SỞ NỘI VỤ</p>
+            </div>
+            <div class="text-center">
+                <p class="font-bold uppercase text-xs">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</p>
+                <p class="font-bold text-xs underline">Độc lập - Tự do - Hạnh phúc</p>
+            </div>
+        </div>
+        <h2 class="text-center font-bold text-base uppercase mt-4" id="printReportTitle">BÁO CÁO TÌNH HÌNH THỰC HIỆN NHIỆM VỤ</h2>
+        <p class="text-center italic text-xs mt-1" id="printReportSub">Ngày xuất báo cáo: 03/12/2026</p>
+    </div>
+
+    <!-- THANH TIÊU ĐỀ CHÍNH & BỘ CHUYỂN ĐỔI PHÂN QUYỀN -->
+    <header class="bg-gradient-to-r from-[#0f294a] via-[#1a4373] to-[#1e4e8c] text-white shadow-md border-b-4 border-amber-400 no-print">
+        <div class="max-w-[1440px] mx-auto px-4 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <!-- Logo & Tên cơ quan -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 shrink-0 shadow-inner">
+                    <i class="fa-solid fa-landmark text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">UBND tỉnh Sơn La</span>
+                        <span class="text-xs text-blue-200">•</span>
+                        <span class="text-[11px] bg-blue-900/60 px-2 py-0.5 rounded-full text-blue-100 border border-blue-400/30">Phiên bản Demo Tương tác</span>
+                    </div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight uppercase leading-snug">
+                        Hệ thống Theo dõi Nhiệm vụ - Sở Nội vụ
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Bộ chuyển đổi chế độ xem phân quyền (Role Switcher) -->
+            <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl px-3.5 py-2 flex flex-col sm:flex-row sm:items-center gap-2">
+                <label for="roleSelector" class="text-xs font-semibold text-amber-200 flex items-center gap-1.5 whitespace-nowrap">
+                    <i class="fa-solid fa-user-shield text-sm"></i>
+                    <span>Vai trò trải nghiệm:</span>
+                </label>
+                <select id="roleSelector" class="bg-white text-slate-800 text-xs sm:text-sm font-semibold rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer shadow-sm">
+                    <option value="van_phong">1. Văn phòng Sở (Theo dõi toàn Sở)</option>
+                    <option value="truong_phong">2. Trưởng phòng Công chức, viên chức</option>
+                    <option value="pho_phong">3. Phó Trưởng phòng Công chức, viên chức</option>
+                    <option value="chuyen_vien">4. Chuyên viên Nguyễn Văn An (Phòng CCVC)</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <!-- NỘI DUNG CHÍNH -->
+    <main class="max-w-[1440px] w-full mx-auto px-4 py-5 flex-1">
+
+        <!-- Dải thông báo ngữ cảnh quyền hạn hiện tại -->
+        <div id="roleContextBanner" class="mb-4 bg-blue-50 border border-blue-200 text-blue-900 px-4 py-2.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm no-print">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-circle-info text-blue-600 text-base"></i>
+                <span id="roleDescriptionText">Đang xem với quyền <strong>Văn phòng Sở</strong>: Theo dõi toàn bộ nhiệm vụ của Sở, giao nhiệm vụ cho các phòng, duyệt hoàn thành và xuất báo cáo định kỳ.</span>
+            </div>
+            <span class="text-xs font-medium text-blue-700 bg-blue-100 px-2.5 py-1 rounded-lg self-start sm:self-auto" id="roleBadgeScope">
+                Phạm vi: Toàn Sở Nội vụ
+            </span>
+        </div>
+
+        <!-- 4 THẺ THỐNG KÊ NHANH (KPI CARDS) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+            <!-- Tổng số nhiệm vụ -->
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80 border-l-4 border-l-blue-600 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Tổng số nhiệm vụ</p>
+                    <p class="text-2xl font-bold text-slate-800 mt-1" id="kpiTotal">0</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Theo bộ lọc hiện tại</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+            </div>
+
+            <!-- Chưa hoàn thành (Đang TH / Chờ duyệt / Chưa TH) -->
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80 border-l-4 border-l-amber-500 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Chưa hoàn thành</p>
+                    <p class="text-2xl font-bold text-amber-600 mt-1" id="kpiDoing">0</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Đang thực hiện, chờ duyệt, quá hạn</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                </div>
+            </div>
+
+            <!-- Quá hạn thực hiện -->
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80 border-l-4 border-l-rose-600 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Quá hạn thực hiện</p>
+                    <p class="text-2xl font-bold text-rose-600 mt-1" id="kpiLate">0</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Đã vượt mốc hạn hoàn thành</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+            </div>
+
+            <!-- Đã hoàn thành, có kết quả -->
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/80 border-l-4 border-l-emerald-600 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Đã hoàn thành, có KQ</p>
+                    <div class="flex items-baseline gap-2 mt-1">
+                        <p class="text-2xl font-bold text-emerald-600" id="kpiDone">0</p>
+                        <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded" id="kpiDoneRate">0%</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Tính trên tổng nhiệm vụ thuộc quyền</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- KHUNG DANH SÁCH NHIỆM VỤ & BỘ LỌC BÁO CÁO -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200/90 overflow-hidden">
+            <!-- Thanh tiêu đề khung & Các nút hành động chính -->
+            <div class="px-5 py-4 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-50/60">
+                <div>
+                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2" id="mainPanelTitle">
+                        <i class="fa-solid fa-table-list text-blue-700"></i>
+                        <span>DANH SÁCH THEO DÕI NHIỆM VỤ TOÀN SỞ</span>
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5" id="mainPanelSubtitle">Tự động lọc nhiệm vụ chưa hoàn thành & sắp xếp theo hạn hoàn thành từ gần nhất đến xa nhất</p>
+                </div>
+
+                <!-- Các nút thao tác: Thêm nhiệm vụ, Xuất Excel, In -->
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                    <button type="button" onclick="openQuickImportFromIOffice()" class="px-3 py-2 bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-300 text-xs font-semibold rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer" title="Sao chép nội dung trang VNPT-iOffice (Ctrl+A, Ctrl+C) rồi dán vào để nhập nhanh">
+                        <i class="fa-solid fa-file-import text-purple-600"></i>
+                        <span>Nhập nhanh từ VNPT-iOffice</span>
+                    </button>
+                    <div id="dynamicAddButtonArea"></div>
+                    <button id="btnExportExcel" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>Xuất báo cáo Excel</span>
+                    </button>
+                    <button id="btnPrintReport" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-print"></i>
+                        <span>In báo cáo</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- BỘ LỌC BÁO CÁO ĐA CHIỀU -->
+            <div class="p-4 bg-slate-50 border-b border-slate-200 no-print">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                    <!-- Bộ lọc Tiến độ / Tình trạng (Mặc định: Chưa hoàn thành) -->
+                    <div class="lg:col-span-2">
+                        <label class="block text-xs font-semibold text-blue-800 mb-1">
+                            <i class="fa-solid fa-filter text-[10px] mr-0.5"></i> Tiến độ thực hiện
+                        </label>
+                        <select id="filterProgressStatus" class="w-full bg-blue-50/70 border border-blue-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="chua_hoan_thanh" selected>Chưa hoàn thành</option>
+                            <option value="da_hoan_thanh">Đã hoàn thành, có kết quả</option>
+                            <option value="all">Tất cả nhiệm vụ</option>
+                        </select>
+                    </div>
+
+                    <!-- Kỳ báo cáo -->
+                    <div class="lg:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kỳ báo cáo</label>
+                        <select id="filterPeriodType" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="all">Tất cả thời gian</option>
+                            <option value="month">Theo Tháng</option>
+                            <option value="quarter">Theo Quý</option>
+                            <option value="year">Theo Năm</option>
+                        </select>
+                    </div>
+
+                    <!-- Chọn Tháng / Quý & Năm gộp gọn -->
+                    <div class="lg:col-span-2 grid grid-cols-2 gap-1.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tháng / Quý</label>
+                            <select id="filterPeriodVal" disabled class="w-full bg-slate-100 text-slate-500 border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">--</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Năm</label>
+                            <select id="filterYear" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="2026" selected>2026</option>
+                                <option value="2025">2025</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Nguồn giao nhiệm vụ -->
+                    <div class="lg:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nguồn giao</label>
+                        <select id="filterSource" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">-- Tất cả nguồn --</option>
+                            <option value="bo_nganh_tw">Văn bản Bộ, ngành TW</option>
+                            <option value="ubnd_tinh">Văn bản của UBND tỉnh</option>
+                            <option value="so_giao">Nhiệm vụ Sở giao</option>
+                            <option value="noi_bo_phong">Nhiệm vụ nội bộ phòng</option>
+                        </select>
+                    </div>
+
+                    <!-- Phòng chuyên môn (Ẩn khi không phải Văn phòng Sở) -->
+                    <div class="lg:col-span-2" id="deptFilterContainer">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Phòng chủ trì</label>
+                        <select id="filterDept" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">-- Tất cả các phòng --</option>
+                            <option value="Phòng Công chức, viên chức">Phòng Công chức, viên chức</option>
+                            <option value="Phòng Xây dựng chính quyền">Phòng Xây dựng chính quyền</option>
+                            <option value="Phòng Cải cách hành chính">Phòng Cải cách hành chính</option>
+                            <option value="Phòng Tổ chức, biên chế">Phòng Tổ chức, biên chế</option>
+                            <option value="Văn phòng Sở">Văn phòng Sở</option>
+                        </select>
+                    </div>
+
+                    <!-- Tìm kiếm nhanh & Đặt lại -->
+                    <div class="lg:col-span-2 flex items-center gap-1.5">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-2.5 top-2.5"></i>
+                            <input type="text" id="filterKeyword" placeholder="Tìm mã, nội dung..." class="w-full bg-white border border-slate-300 rounded-lg pl-7 pr-2 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <button id="btnResetFilters" title="Đặt lại bộ lọc mặc định" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 rounded-lg text-xs font-medium transition shrink-0 cursor-pointer">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BẢNG DỮ LIỆU NHIỆM VỤ -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100/90 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-600 tracking-wider">
+                            <th class="py-3 px-3 text-center w-11">STT</th>
+                            <th class="py-3 px-3 w-32">Số hiệu / Mã VB</th>
+                            <th class="py-3 px-3 min-w-[240px]">Nội dung nhiệm vụ</th>
+                            <th class="py-3 px-3 w-40">Nguồn giao</th>
+                            <th class="py-3 px-3 w-44">Phòng chủ trì</th>
+                            <th class="py-3 px-3 w-44">Người thực hiện</th>
+                            <th class="py-3 px-3 w-28">Hạn HT <i class="fa-solid fa-arrow-up-short-wide text-blue-600 ml-0.5" title="Đang sắp xếp từ gần nhất đến xa nhất"></i></th>
+                            <th class="py-3 px-3 w-36 text-center">Tiến độ (Thời hạn)</th>
+                            <th class="py-3 px-3 w-28 text-center">Trạng thái</th>
+                            <th class="py-3 px-3 w-28 text-center no-print">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tasksTableBody" class="divide-y divide-slate-200 text-xs text-slate-700">
+                        <!-- Dữ liệu được render tự động bằng JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Chân bảng thông tin tổng số dòng -->
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
+                <div id="tableFooterInfo">Hiển thị 0 nhiệm vụ (Sắp xếp theo hạn hoàn thành gần nhất)</div>
+                <div class="flex flex-wrap items-center gap-3 no-print">
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span> Bộ, ngành TW</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-orange-600"></span> UBND tỉnh</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> Sở giao</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span> Nội bộ phòng</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- TOAST THÔNG BÁO (Thay thế alert) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: THÊM NHIỆM VỤ MỚI (Văn phòng Sở hoặc Trưởng phòng)           -->
+    <!-- ===================================================================== -->
+    <div id="modalAddTask" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-xl w-full overflow-hidden border border-slate-200 animate-fade-in">
+            <div class="px-5 py-4 bg-[#1a4373] text-white flex items-center justify-between">
+                <h3 class="font-bold text-sm sm:text-base flex items-center gap-2" id="modalAddTitle">
+                    <i class="fa-solid fa-folder-plus text-amber-300"></i>
+                    <span>Thêm & Giao nhiệm vụ mới</span>
+                </h3>
+                <button type="button" onclick="closeModal('modalAddTask')" class="text-white/80 hover:text-white text-lg cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="formAddTask" class="p-5 space-y-4 text-xs sm:text-sm">
+                <!-- Thanh công cụ nhân bản nhanh kỳ tiếp theo (Chỉ hiện khi bấm Nhân bản) -->
+                <div id="cloneQuickShiftBar" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2 text-indigo-900 font-medium">
+                        <i class="fa-solid fa-copy text-indigo-600"></i>
+                        <span>Nhân bản kỳ tiếp theo — tự động cộng hạn hoàn thành:</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="shiftCloneDeadline(1)" class="px-2.5 py-1 bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-300 rounded-lg font-semibold transition cursor-pointer">
+                            +1 Tháng
+                        </button>
+                        <button type="button" onclick="shiftCloneDeadline(3)" class="px-2.5 py-1 bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-300 rounded-lg font-semibold transition cursor-pointer">
+                            +1 Quý (3 tháng)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Khung nhận dữ liệu nhanh từ VNPT-iOffice (Clipboard / Dán trực tiếp) -->
+                <div class="bg-purple-50/80 border border-purple-200 rounded-xl p-3 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-purple-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-bolt text-purple-600"></i>
+                            <span>Dán nhanh nội dung trang VNPT-iOffice (Ctrl+A → Ctrl+C bên iOffice, rồi Ctrl+V vào đây)</span>
+                        </span>
+                        <button type="button" onclick="readFromClipboardToForm(false)" class="px-2.5 py-1 bg-purple-700 hover:bg-purple-800 text-white rounded-lg text-[11px] font-semibold transition flex items-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-paste"></i> Đọc từ bộ nhớ tạm
+                        </button>
+                    </div>
+                    <textarea id="quickIOfficePasteBox" rows="2" placeholder="Nhấn Ctrl+V nội dung vừa sao chép từ trang xem chi tiết văn bản VNPT-iOffice vào đây — hệ thống sẽ tự động tách Số hiệu, Trích yếu, Nguồn giao, Ngày văn bản và Hạn xử lý..." class="w-full bg-white border border-purple-200 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nguồn giao nhiệm vụ <span class="text-rose-600">*</span></label>
+                        <select id="newTaskSource" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                            <!-- Options tự động cập nhật theo vai trò -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Số hiệu văn bản / Mã NV <span class="text-rose-600">*</span></label>
+                        <input type="text" id="newTaskCode" required placeholder="VD: 3450/UBND-NC hoặc 120/KH-SNV" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nội dung nhiệm vụ <span class="text-rose-600">*</span></label>
+                    <textarea id="newTaskTitle" rows="3" required placeholder="Nhập chi tiết nội dung nhiệm vụ cần triển khai thực hiện..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+
+                <!-- Chọn Phòng chủ trì (Dành cho Văn phòng Sở) -->
+                <div id="addDeptField">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Phòng chuyên môn chủ trì <span class="text-rose-600">*</span></label>
+                    <select id="newTaskDept" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        <option value="Phòng Công chức, viên chức">Phòng Công chức, viên chức</option>
+                        <option value="Phòng Xây dựng chính quyền">Phòng Xây dựng chính quyền</option>
+                        <option value="Phòng Cải cách hành chính">Phòng Cải cách hành chính</option>
+                        <option value="Phòng Tổ chức, biên chế">Phòng Tổ chức, biên chế</option>
+                        <option value="Văn phòng Sở">Văn phòng Sở</option>
+                    </select>
+                </div>
+
+                <!-- Chọn Cán bộ thực hiện ngay (Dành cho Trưởng phòng) -->
+                <div id="addAssigneeField" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Phân công Phó phòng / Chuyên viên thực hiện (Tùy chọn)</label>
+                    <select id="newTaskAssignee" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                        <option value="">-- Chưa phân công (Giao sau) --</option>
+                        <option value="Trần Thị Bình (Phó Trưởng phòng)">Trần Thị Bình - Phó Trưởng phòng</option>
+                        <option value="Nguyễn Văn An (Chuyên viên)">Nguyễn Văn An - Chuyên viên</option>
+                        <option value="Lê Hoàng Nam (Chuyên viên)">Lê Hoàng Nam - Chuyên viên</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Ngày giao nhiệm vụ <span class="text-rose-600">*</span></label>
+                        <input type="text" id="newTaskStart" required value="03/12/2026" placeholder="dd/mm/yyyy" maxlength="10" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="newTaskDue" class="block text-xs font-semibold text-slate-700">Hạn hoàn thành <span id="dueRequiredMark" class="text-rose-600">*</span></label>
+                            <label class="inline-flex items-center gap-1 text-[11px] font-medium text-blue-700 cursor-pointer select-none">
+                                <input type="checkbox" id="newTaskNoDeadline" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer">
+                                <span>Không thời hạn</span>
+                            </label>
+                        </div>
+                        <input type="text" id="newTaskDue" required value="22/12/2026" placeholder="dd/mm/yyyy" maxlength="10" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed">
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modalAddTask')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold cursor-pointer">Hủy bỏ</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-check"></i> Lưu & Giao nhiệm vụ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: GIAO VIỆC CHO PHÓ PHÒNG / CHUYÊN VIÊN                        -->
+    <!-- ===================================================================== -->
+    <div id="modalAssign" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden border border-slate-200">
+            <div class="px-5 py-4 bg-sky-700 text-white flex items-center justify-between">
+                <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus text-sky-200"></i>
+                    <span>Phân công cán bộ thực hiện nhiệm vụ</span>
+                </h3>
+                <button type="button" onclick="closeModal('modalAssign')" class="text-white/80 hover:text-white text-lg cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="formAssign" class="p-5 space-y-4">
+                <input type="hidden" id="assignTaskId">
+                <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs">
+                    <span class="font-semibold text-sky-800 block mb-0.5">Nhiệm vụ đang phân công:</span>
+                    <p id="assignTaskTitle" class="text-slate-800 font-medium"></p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Chọn Phó phòng / Chuyên viên chủ trì <span class="text-rose-600">*</span></label>
+                    <select id="assignStaffSelect" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 bg-white">
+                        <!-- Options sẽ điều chỉnh theo Trưởng phòng hay Phó phòng -->
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Ý kiến chỉ đạo / Yêu cầu tiến độ</label>
+                    <textarea id="assignNote" rows="3" placeholder="VD: Đề nghị đồng chí khẩn trương tổng hợp số liệu, trình lãnh đạo phòng trước hạn 02 ngày..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modalAssign')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold cursor-pointer">Đóng</button>
+                    <button type="submit" class="px-4 py-2 bg-sky-700 hover:bg-sky-800 text-white rounded-lg text-xs font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-paper-plane"></i> Xác nhận giao việc
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: PHẢN HỒI KẾT QUẢ & LỊCH SỬ XỬ LÝ                             -->
+    <!-- ===================================================================== -->
+    <div id="modalFeedback" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-3xl w-full overflow-hidden border border-slate-200 max-h-[90vh] flex flex-col">
+            <div class="px-5 py-4 bg-amber-600 text-white flex items-center justify-between shrink-0">
+                <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>Phản hồi kết quả & Nhật ký xử lý nhiệm vụ</span>
+                </h3>
+                <button type="button" onclick="closeModal('modalFeedback')" class="text-white/80 hover:text-white text-lg cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto flex-1">
+                <input type="hidden" id="fbTaskId">
+                <!-- Thông tin tóm tắt nhiệm vụ -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 mb-4">
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span id="fbTaskCode" class="text-xs font-bold bg-slate-200 text-slate-800 px-2 py-0.5 rounded"></span>
+                        <span id="fbTaskSourceBadge"></span>
+                        <span class="text-xs text-slate-500" id="fbTaskMeta"></span>
+                    </div>
+                    <h4 id="fbTaskTitle" class="text-sm font-bold text-slate-800"></h4>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Cột trái: Form cập nhật phản hồi -->
+                    <form id="formFeedback" class="space-y-3.5">
+                        <h5 class="text-xs font-bold uppercase text-slate-600 border-b pb-1.5">Cập nhật kết quả thực hiện</h5>
+
+                        <div id="fbDeadlineSummary" class="p-2.5 rounded-lg border text-xs font-medium flex items-center justify-between">
+                            <!-- Hiển thị thông tin thời hạn còn lại trong modal -->
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Thời gian hoàn thành <span class="text-slate-400 font-normal">(dd/mm/yyyy - Để trống nếu đang TH)</span></label>
+                            <div class="flex items-center gap-2">
+                                <input type="text" id="fbCompletedDate" placeholder="dd/mm/yyyy" maxlength="10" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white">
+                                <button type="button" onclick="setCompletedToday()" class="px-2.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer">
+                                    Hôm nay
+                                </button>
+                                <button type="button" onclick="clearCompletedDate()" title="Xóa ngày hoàn thành (Chuyển về Đang thực hiện)" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-300 rounded-lg text-xs transition cursor-pointer">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                            <div id="fbAutoCalcPreview" class="mt-1.5 text-[11px] font-medium"></div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nội dung kết quả thực hiện <span class="text-rose-600">*</span></label>
+                            <textarea id="fbResult" rows="5" required placeholder="Ghi rõ kết quả thực hiện, số hiệu văn bản đã ban hành hoặc tiến độ công việc..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                        </div>
+
+                        <div class="pt-2">
+                            <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-floppy-disk"></i> Lưu phản hồi & Cập nhật
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Cột phải: Nhật ký trao đổi theo thời gian thực -->
+                    <div class="flex flex-col">
+                        <h5 class="text-xs font-bold uppercase text-slate-600 border-b pb-1.5 mb-3 flex items-center justify-between">
+                            <span><i class="fa-solid fa-clock-rotate-left text-slate-500 mr-1"></i> Nhật ký trao đổi & Xử lý</span>
+                            <span id="fbLogCount" class="text-[11px] font-normal text-slate-400">0 lượt</span>
+                        </h5>
+                        <div id="fbLogsContainer" class="space-y-2.5 overflow-y-auto max-h-[290px] pr-1">
+                            <!-- Lịch sử log sẽ render ở đây -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: HƯỚNG DẪN CÀI ĐẶT BOOKMARKLET VNPT-iOFFICE (CÁCH 1)          -->
+    <!-- ===================================================================== -->
+    <div id="modalBookmarklet" class="fixed inset-0 z-40 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full overflow-hidden border border-slate-200">
+            <div class="px-5 py-4 bg-purple-800 text-white flex items-center justify-between">
+                <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+                    <i class="fa-solid fa-bookmark text-amber-300"></i>
+                    <span>Lấy nhanh văn bản từ VNPT-iOffice (Bookmarklet 1-Click)</span>
+                </h3>
+                <button type="button" onclick="closeModal('modalBookmarklet')" class="text-white/80 hover:text-white text-lg cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-xs sm:text-sm text-slate-700">
+                <div class="bg-purple-50 border border-purple-200 rounded-xl p-3.5">
+                    <p class="font-bold text-purple-900 mb-1.5"><i class="fa-solid fa-circle-info mr-1"></i> Cách cài đặt (Chỉ làm 1 lần duy nhất):</p>
+                    <ol class="list-decimal ml-4 space-y-1 text-xs text-purple-900/90">
+                        <li>Bật thanh dấu trang trên trình duyệt Chrome/Edge bằng tổ hợp phím <kbd class="px-1.5 py-0.5 bg-white border rounded font-mono">Ctrl + Shift + B</kbd>.</li>
+                        <li>Kéo thả nút màu tím bên dưới lên thanh dấu trang (hoặc bấm <strong>Sao chép mã</strong> rồi tạo dấu trang mới, dán vào ô URL).</li>
+                    </ol>
+                    <div class="mt-3 flex flex-wrap items-center gap-3">
+                        <a id="bookmarkletDragLink" href="#" onclick="event.preventDefault(); showToast('Hãy kéo thả nút này lên thanh dấu trang trình duyệt!', 'info');" class="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white font-bold rounded-lg shadow-sm border-2 border-dashed border-amber-300 inline-flex items-center gap-2 cursor-grab text-xs">
+                            <i class="fa-solid fa-bolt text-amber-300"></i>
+                            <span>+ Lấy VB VNPT-iOffice</span>
+                        </a>
+                        <button type="button" onclick="copyBookmarkletCode()" class="px-3 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-regular fa-copy"></i> Sao chép mã Bookmarklet
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <p class="font-bold text-slate-800 text-xs uppercase">Cách sử dụng hằng ngày (Không bị chặn Pop-up):</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                            <span class="font-bold text-purple-700 block mb-1">Bước 1:</span>
+                            Mở trang chi tiết văn bản đến trên <strong>snvsonla.vnptioffice.vn</strong> và bấm dấu trang <strong>+ Lấy VB VNPT-iOffice</strong>.
+                        </div>
+                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                            <span class="font-bold text-purple-700 block mb-1">Bước 2:</span>
+                            Góc màn hình VNPT-iOffice sẽ hiện thông báo xanh xác nhận <strong>đã quét & sao chép dữ liệu văn bản</strong>.
+                        </div>
+                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                            <span class="font-bold text-purple-700 block mb-1">Bước 3:</span>
+                            Quay lại đây, bấm <strong>Giao nhiệm vụ cho Phòng</strong> (hoặc dán <kbd class="px-1 bg-white border rounded">Ctrl+V</kbd> vào ô tím) để tự điền toàn bộ!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Khu vực kiểm thử trực tiếp nếu đang chạy trong môi trường xem trước -->
+                <div class="pt-3 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <span class="text-[11px] text-slate-500 italic">* Có thể thử giả lập luồng nhận dữ liệu từ VNPT-iOffice ngay tại đây:</span>
+                    <button type="button" onclick="simulateIOfficeImport()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-play"></i> Chạy thử giả lập dữ liệu từ iOffice
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 5: XÁC NHẬN XÓA NHIỆM VỤ (THEO PHÂN QUYỀN TẠO/GIAO)             -->
+    <!-- ===================================================================== -->
+    <div id="modalDeleteTask" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-slate-200">
+            <div class="px-5 py-4 bg-rose-700 text-white flex items-center justify-between">
+                <h3 class="font-bold text-sm sm:text-base flex items-center gap-2">
+                    <i class="fa-solid fa-trash-can text-rose-200"></i>
+                    <span>Xác nhận xóa nhiệm vụ</span>
+                </h3>
+                <button type="button" onclick="closeModal('modalDeleteTask')" class="text-white/80 hover:text-white text-lg cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-3 text-xs sm:text-sm text-slate-700">
+                <input type="hidden" id="deleteTaskId">
+                <p>Bạn có chắc chắn muốn xóa nhiệm vụ sau khỏi hệ thống không? Hành động này không thể hoàn tác.</p>
+                <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs space-y-1">
+                    <div class="font-bold text-rose-900" id="deleteTaskCode"></div>
+                    <div class="text-slate-800 font-medium" id="deleteTaskTitle"></div>
+                    <div class="text-[11px] text-slate-500" id="deleteTaskMeta"></div>
+                </div>
+                <div class="pt-3 border-t border-slate-200 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modalDeleteTask')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold cursor-pointer">Hủy bỏ</button>
+                    <button type="button" onclick="confirmDeleteTask()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-trash-can"></i> Xác nhận xóa
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mốc ngày hiện tại của hệ thống: 03/12/2026
+        const SYSTEM_TODAY = '2026-12-03';
+
+        const SOURCE_CONFIG = {
+            bo_nganh_tw: {
+                label: 'Văn bản Bộ, ngành TW',
+                badgeClass: 'bg-purple-100 text-purple-800 border-purple-200',
+                dotClass: 'bg-purple-600'
+            },
+            ubnd_tinh: {
+                label: 'Văn bản của UBND tỉnh',
+                badgeClass: 'bg-orange-100 text-orange-800 border-orange-200',
+                dotClass: 'bg-orange-600'
+            },
+            so_giao: {
+                label: 'Nhiệm vụ Sở giao',
+                badgeClass: 'bg-blue-100 text-blue-800 border-blue-200',
+                dotClass: 'bg-blue-600'
+            },
+            noi_bo_phong: {
+                label: 'Nhiệm vụ nội bộ phòng',
+                badgeClass: 'bg-slate-100 text-slate-700 border-slate-300',
+                dotClass: 'bg-slate-500'
+            }
+        };
+
+        const STATUS_CONFIG = {
+            chua_thuc_hien: { label: 'Chưa thực hiện', badgeClass: 'bg-slate-100 text-slate-700 border-slate-300' },
+            dang_thuc_hien: { label: 'Đang thực hiện', badgeClass: 'bg-sky-100 text-sky-800 border-sky-200' },
+            cho_duyet:      { label: 'Chờ duyệt KQ',   badgeClass: 'bg-amber-100 text-amber-800 border-amber-200' },
+            hoan_thanh:     { label: 'Hoàn thành',     badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+            qua_han:        { label: 'Quá hạn',        badgeClass: 'bg-rose-100 text-rose-800 border-rose-200' }
+        };
+
+        const ROLE_INFO = {
+            van_phong: {
+                name: 'Văn phòng Sở',
+                title: 'DANH SÁCH THEO DÕI NHIỆM VỤ TOÀN SỞ',
+                desc: 'Đang xem với quyền <strong>Văn phòng Sở</strong>: Theo dõi toàn bộ nhiệm vụ của Sở, giao nhiệm vụ cho các phòng, duyệt hoàn thành và xuất báo cáo định kỳ.',
+                scope: 'Phạm vi: Toàn Sở Nội vụ'
+            },
+            truong_phong: {
+                name: 'Trưởng phòng CCVC',
+                title: 'NHIỆM VỤ PHÒNG CÔNG CHỨC, VIÊN CHỨC (TRƯỞNG PHÒNG)',
+                desc: 'Đang xem với quyền <strong>Trưởng phòng CCVC</strong>: Quản lý nhiệm vụ của phòng, tự thêm việc nội bộ, giao việc cho Phó phòng/Chuyên viên và duyệt kết quả.',
+                scope: 'Phạm vi: Phòng Công chức, viên chức'
+            },
+            pho_phong: {
+                name: 'Phó Trưởng phòng CCVC',
+                title: 'NHIỆM VỤ PHÒNG CÔNG CHỨC, VIÊN CHỨC (PHÓ TRƯỞNG PHÒNG)',
+                desc: 'Đang xem với quyền <strong>Phó Trưởng phòng CCVC</strong>: Theo dõi nhiệm vụ của phòng, phân công chuyên viên và cập nhật tiến độ thực hiện.',
+                scope: 'Phạm vi: Phòng Công chức, viên chức'
+            },
+            chuyen_vien: {
+                name: 'Nguyễn Văn An (Chuyên viên)',
+                title: 'NHIỆM VỤ ĐƯỢC PHÂN CÔNG TRỰC TIẾP (CHUYÊN VIÊN)',
+                desc: 'Đang xem với quyền <strong>Chuyên viên Nguyễn Văn An</strong>: Chỉ hiển thị các nhiệm vụ được giao trực tiếp để thực hiện và báo cáo kết quả.',
+                scope: 'Phạm vi: Cá nhân được giao'
+            }
+        };
+
+        // Dữ liệu mẫu ban đầu
+        let tasksData = [
+            {
+                id: 1,
+                code: '4512/BNV-CCVC',
+                title: 'Tổng hợp báo cáo thống kê số lượng, chất lượng đội ngũ cán bộ, công chức năm 2026 gửi Bộ Nội vụ',
+                source: 'bo_nganh_tw',
+                createdByRole: 'van_phong',
+                dept: 'Phòng Công chức, viên chức',
+                assignee: 'Nguyễn Văn An (Chuyên viên)',
+                startDate: '2026-11-10',
+                dueDate: '2026-12-08',
+                completedDate: '',
+                status: 'dang_thuc_hien',
+                result: 'Đã tổng hợp xong số liệu 75 xã, phường; đang rà soát khối các sở, ngành.',
+                logs: [
+                    { user: 'Văn phòng Sở', time: '10/11/2026', text: 'Giao nhiệm vụ theo Công văn số 4512/BNV-CCVC của Bộ Nội vụ.' },
+                    { user: 'Trưởng phòng CCVC', time: '11/11/2026', text: 'Phân công đ/c Nguyễn Văn An chủ trì tham mưu.' }
+                ]
+            },
+            {
+                id: 2,
+                code: '2980/UBND-TH',
+                title: 'Kiểm tra, nghiệm thu hồ sơ điều chỉnh địa giới hành chính cấp xã đợt 2 năm 2026',
+                source: 'ubnd_tinh',
+                createdByRole: 'van_phong',
+                dept: 'Phòng Xây dựng chính quyền',
+                assignee: 'Phạm Quốc Hưng (Chuyên viên)',
+                startDate: '2026-10-01',
+                dueDate: '2026-11-28',
+                completedDate: '',
+                status: 'qua_han',
+                result: 'Đang hoàn thiện biên bản nghiệm thu thực địa tại 02 xã vùng cao.',
+                logs: [
+                    { user: 'Văn phòng Sở', time: '01/10/2026', text: 'Giao Phòng XDCQ chủ trì theo chỉ đạo của UBND tỉnh.' }
+                ]
+            },
+            {
+                id: 3,
+                code: '118/KH-SNV',
+                title: 'Báo cáo định kỳ công tác cải cách hành chính tháng 12/2026 của Sở Nội vụ',
+                source: 'so_giao',
+                createdByRole: 'van_phong',
+                dept: 'Phòng Cải cách hành chính',
+                assignee: 'Lê Minh Tuấn (Phó Trưởng phòng)',
+                startDate: '2026-11-20',
+                dueDate: '2026-12-15',
+                completedDate: '',
+                status: 'dang_thuc_hien',
+                result: 'Đang tổng hợp phụ lục chấm điểm chỉ số CCHC quý IV.',
+                logs: [
+                    { user: 'Văn phòng Sở', time: '20/11/2026', text: 'Giao nhiệm vụ định kỳ tháng 12/2026.' }
+                ]
+            },
+            {
+                id: 4,
+                code: 'NB-CCVC-04',
+                title: 'Rà soát hồ sơ nâng bậc lương thường xuyên và trước thời hạn Quý IV/2026',
+                source: 'noi_bo_phong',
+                createdByRole: 'truong_phong',
+                dept: 'Phòng Công chức, viên chức',
+                assignee: 'Trần Thị Bình (Phó Trưởng phòng)',
+                startDate: '2026-11-15',
+                dueDate: '2026-12-20',
+                completedDate: '',
+                status: 'dang_thuc_hien',
+                result: 'Đã thẩm định 18/25 hồ sơ đề nghị của các đơn vị sự nghiệp.',
+                logs: [
+                    { user: 'Trưởng phòng CCVC', time: '15/11/2026', text: 'Khởi tạo nhiệm vụ nội bộ phòng, giao Phó TP Trần Thị Bình phụ trách.' }
+                ]
+            },
+            {
+                id: 5,
+                code: 'NB-CCVC-05',
+                title: 'Cập nhật biến động dữ liệu cán bộ, công chức trên phần mềm quản lý CBCCVC',
+                source: 'noi_bo_phong',
+                createdByRole: 'truong_phong',
+                dept: 'Phòng Công chức, viên chức',
+                assignee: '',
+                startDate: '2026-12-01',
+                dueDate: '2026-12-25',
+                completedDate: '',
+                status: 'chua_thuc_hien',
+                result: '',
+                logs: [
+                    { user: 'Trưởng phòng CCVC', time: '01/12/2026', text: 'Tạo nhiệm vụ nội bộ phòng, chờ phân công chuyên viên.' }
+                ]
+            },
+            {
+                id: 6,
+                code: 'TX-SNV-01',
+                title: 'Thường trực tiếp nhận, xử lý và luân chuyển văn bản đi - đến trên hệ thống VNPT-iOffice',
+                source: 'so_giao',
+                createdByRole: 'van_phong',
+                dept: 'Văn phòng Sở',
+                assignee: 'Tổ Văn thư - Lưu trữ',
+                startDate: '2026-01-02',
+                dueDate: '',
+                completedDate: '',
+                status: 'dang_thuc_hien',
+                result: 'Thực hiện thường xuyên, đảm bảo luân chuyển 100% văn bản trong ngày.',
+                logs: [
+                    { user: 'Văn phòng Sở', time: '02/01/2026', text: 'Nhiệm vụ thường xuyên không thời hạn.' }
+                ]
+            },
+            {
+                id: 7,
+                code: 'TX-CCVC-02',
+                title: 'Theo dõi, cập nhật hồ sơ công chức, viên chức nghỉ hưu, thôi việc, chuyển công tác phát sinh',
+                source: 'noi_bo_phong',
+                createdByRole: 'truong_phong',
+                dept: 'Phòng Công chức, viên chức',
+                assignee: 'Nguyễn Văn An (Chuyên viên)',
+                startDate: '2026-01-05',
+                dueDate: '',
+                completedDate: '',
+                status: 'dang_thuc_hien',
+                result: 'Đã cập nhật đầy đủ các quyết định phát sinh đến tháng 12/2026.',
+                logs: [
+                    { user: 'Trưởng phòng CCVC', time: '05/01/2026', text: 'Nhiệm vụ thường xuyên của phòng.' }
+                ]
+            },
+            {
+                id: 8,
+                code: '3210/UBND-NC',
+                title: 'Tham mưu Kế hoạch tổ chức kỳ thi tuyển dụng công chức tỉnh Sơn La năm 2026',
+                source: 'ubnd_tinh',
+                createdByRole: 'van_phong',
+                dept: 'Phòng Công chức, viên chức',
+                assignee: 'Nguyễn Văn An (Chuyên viên)',
+                startDate: '2026-10-10',
+                dueDate: '2026-11-30',
+                completedDate: '2026-11-28',
+                status: 'hoan_thanh',
+                result: 'Đã trình UBND tỉnh ban hành Kế hoạch số 289/KH-UBND ngày 28/11/2026.',
+                logs: [
+                    { user: 'Văn phòng Sở', time: '10/10/2026', text: 'Giao nhiệm vụ theo Công văn 3210/UBND-NC.' },
+                    { user: 'Trưởng phòng CCVC', time: '28/11/2026', text: 'Hoàn thành trước hạn 02 ngày.' }
+                ]
+            }
+        ];
+
+        let currentRole = 'van_phong';
+
+        // =========================================================================
+        // 1. TIỆN ÍCH XỬ LÝ NGÀY THÁNG (dd/mm/yyyy <-> yyyy-mm-dd) & THỜI HẠN
+        // =========================================================================
+        function formatDateVN(isoDate) {
+            if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || '';
+            const [y, m, d] = isoDate.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function parseDateVNToISO(vnDate) {
+            if (!vnDate) return '';
+            const trimmed = vnDate.trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+            const match = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+            if (!match) return null;
+            const day = parseInt(match[1], 10);
+            const month = parseInt(match[2], 10);
+            const year = parseInt(match[3], 10);
+            if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+            const dt = new Date(year, month - 1, day);
+            if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) return null;
+            return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        }
+
+        function attachDateMask(inputId) {
+            const el = document.getElementById(inputId);
+            if (!el) return;
+            el.addEventListener('input', function () {
+                let digits = this.value.replace(/\D/g, '').slice(0, 8);
+                if (digits.length >= 5) {
+                    this.value = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+                } else if (digits.length >= 3) {
+                    this.value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+                } else {
+                    this.value = digits;
+                }
+            });
+        }
+
+        function diffDaysISO(startISO, endISO) {
+            const d1 = new Date(startISO + 'T00:00:00');
+            const d2 = new Date(endISO + 'T00:00:00');
+            return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+        }
+
+        function calculateDeadlineInfo(task) {
+            // Nhiệm vụ đã hoàn thành
+            if (task.status === 'hoan_thanh') {
+                if (!task.dueDate) {
+                    const doneText = task.completedDate ? ` (${formatDateVN(task.completedDate)})` : '';
+                    return {
+                        label: `Hoàn thành${doneText}`,
+                        badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                        icon: 'fa-circle-check',
+                        isLate: false
+                    };
+                }
+                const compDate = task.completedDate || SYSTEM_TODAY;
+                const diff = diffDaysISO(compDate, task.dueDate);
+                if (diff >= 0) {
+                    return {
+                        label: `Đúng hạn (${formatDateVN(compDate)})`,
+                        badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                        icon: 'fa-circle-check',
+                        isLate: false
+                    };
+                } else {
+                    return {
+                        label: `Hoàn thành trễ ${Math.abs(diff)} ngày`,
+                        badgeClass: 'bg-amber-50 text-amber-800 border-amber-300',
+                        icon: 'fa-clock',
+                        isLate: true
+                    };
+                }
+            }
+
+            // Nhiệm vụ chưa hoàn thành & Không thời hạn
+            if (!task.dueDate) {
+                return {
+                    label: 'Thường xuyên / Không hạn',
+                    badgeClass: 'bg-slate-100 text-slate-600 border-slate-200',
+                    icon: 'fa-infinity',
+                    isLate: false
+                };
+            }
+
+            // Nhiệm vụ chưa hoàn thành & Có hạn
+            const diff = diffDaysISO(SYSTEM_TODAY, task.dueDate);
+            if (diff < 0) {
+                return {
+                    label: `Quá hạn ${Math.abs(diff)} ngày`,
+                    badgeClass: 'bg-rose-100 text-rose-800 border-rose-300 font-bold',
+                    icon: 'fa-triangle-exclamation',
+                    isLate: true
+                };
+            } else if (diff === 0) {
+                return {
+                    label: 'Đến hạn hôm nay',
+                    badgeClass: 'bg-amber-100 text-amber-900 border-amber-300 font-bold',
+                    icon: 'fa-bell',
+                    isLate: false
+                };
+            } else if (diff <= 3) {
+                return {
+                    label: `Còn ${diff} ngày`,
+                    badgeClass: 'bg-amber-50 text-amber-800 border-amber-200 font-semibold',
+                    icon: 'fa-hourglass-half',
+                    isLate: false
+                };
+            } else {
+                return {
+                    label: `Còn ${diff} ngày`,
+                    badgeClass: 'bg-sky-50 text-sky-800 border-sky-200',
+                    icon: 'fa-calendar-day',
+                    isLate: false
+                };
+            }
+        }
+
+        // =========================================================================
+        // 2. QUẢN LÝ MODAL & THÔNG BÁO TOAST
+        // =========================================================================
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const bgClass = type === 'info'
+                ? 'bg-slate-800 border-slate-700 text-white'
+                : 'bg-emerald-700 border-emerald-600 text-white';
+            const iconClass = type === 'info' ? 'fa-circle-info text-amber-300' : 'fa-circle-check text-emerald-200';
+            toast.className = `${bgClass} border px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2.5 pointer-events-auto transition-all duration-300`;
+            toast.innerHTML = `<i class="fa-solid ${iconClass} text-sm"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        // =========================================================================
+        // 3. LỌC DỮ LIỆU THEO PHÂN QUYỀN, KỲ BÁO CÁO & SẮP XẾP HẠN GẦN -> XA
+        // =========================================================================
+        function getRoleScopedTasks() {
+            return tasksData.filter(t => {
+                if (currentRole === 'van_phong') return true;
+                if (currentRole === 'truong_phong' || currentRole === 'pho_phong') {
+                    return t.dept === 'Phòng Công chức, viên chức';
+                }
+                if (currentRole === 'chuyen_vien') {
+                    return t.assignee && t.assignee.includes('Nguyễn Văn An');
+                }
+                return true;
+            });
+        }
+
+        function getFilteredTasks() {
+            const progressFilter = document.getElementById('filterProgressStatus').value;
+            const periodType = document.getElementById('filterPeriodType').value;
+            const periodVal = document.getElementById('filterPeriodVal').value;
+            const yearVal = document.getElementById('filterYear').value;
+            const sourceVal = document.getElementById('filterSource').value;
+            const deptVal = document.getElementById('filterDept').value;
+            const keyword = document.getElementById('filterKeyword').value.trim().toLowerCase();
+
+            let list = getRoleScopedTasks().filter(t => {
+                // Tự động nhận diện trạng thái quá hạn thực tế
+                if (t.status !== 'hoan_thanh' && t.dueDate && t.dueDate < SYSTEM_TODAY) {
+                    t.status = 'qua_han';
+                }
+
+                // 1. Lọc tiến độ
+                if (progressFilter === 'chua_hoan_thanh' && t.status === 'hoan_thanh') return false;
+                if (progressFilter === 'da_hoan_thanh' && t.status !== 'hoan_thanh') return false;
+
+                // 2. Lọc nguồn giao
+                if (sourceVal && t.source !== sourceVal) return false;
+
+                // 3. Lọc phòng chủ trì (Văn phòng Sở)
+                if (currentRole === 'van_phong' && deptVal && t.dept !== deptVal) return false;
+
+                // 4. Lọc kỳ báo cáo (dựa vào hạn hoàn thành, nếu không hạn thì dùng ngày giao)
+                const refDate = t.dueDate || t.startDate;
+                if (refDate) {
+                    const [y, m] = refDate.split('-');
+                    const monthNum = parseInt(m, 10);
+                    const quarterNum = Math.ceil(monthNum / 3);
+                    if (periodType === 'month' && periodVal) {
+                        if (y !== yearVal || monthNum !== parseInt(periodVal, 10)) return false;
+                    } else if (periodType === 'quarter' && periodVal) {
+                        if (y !== yearVal || quarterNum !== parseInt(periodVal, 10)) return false;
+                    } else if (periodType === 'year') {
+                        if (y !== yearVal) return false;
+                    }
+                }
+
+                // 5. Tìm kiếm từ khóa
+                if (keyword) {
+                    const hay = `${t.code} ${t.title} ${t.dept} ${t.assignee} ${t.result}`.toLowerCase();
+                    if (!hay.includes(keyword)) return false;
+                }
+
+                return true;
+            });
+
+            // Sắp xếp nhiệm vụ có hạn hoàn thành lên trước (từ gần nhất đến xa nhất), không thời hạn xuống sau
+            list.sort((a, b) => {
+                if (a.dueDate && !b.dueDate) return -1;
+                if (!a.dueDate && b.dueDate) return 1;
+                if (a.dueDate && b.dueDate) {
+                    if (a.dueDate !== b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+                }
+                return b.id - a.id;
+            });
+
+            return list;
+        }
+
+        // =========================================================================
+        // 4. CẬP NHẬT GIAO DIỆN THEO VAI TRÒ & RENDER BẢNG
+        // =========================================================================
+        function updateUIByRole() {
+            const info = ROLE_INFO[currentRole];
+            document.getElementById('roleDescriptionText').innerHTML = info.desc;
+            document.getElementById('roleBadgeScope').textContent = info.scope;
+            document.getElementById('mainPanelTitle').innerHTML = `<i class="fa-solid fa-table-list text-blue-700"></i><span>${info.title}</span>`;
+
+            const deptContainer = document.getElementById('deptFilterContainer');
+            if (currentRole === 'van_phong') {
+                deptContainer.classList.remove('hidden');
+            } else {
+                deptContainer.classList.add('hidden');
+            }
+
+            const addBtnArea = document.getElementById('dynamicAddButtonArea');
+            if (currentRole === 'van_phong') {
+                addBtnArea.innerHTML = `
+                    <button type="button" onclick="openAddTaskModal()" class="px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Giao nhiệm vụ cho Phòng</span>
+                    </button>`;
+            } else if (currentRole === 'truong_phong') {
+                addBtnArea.innerHTML = `
+                    <button type="button" onclick="openAddTaskModal()" class="px-3.5 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-lg shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Thêm nhiệm vụ của Phòng</span>
+                    </button>`;
+            } else {
+                addBtnArea.innerHTML = '';
+            }
+
+            renderTable();
+        }
+
+        function updateKPICards() {
+            const scoped = getRoleScopedTasks();
+            const total = scoped.length;
+            const done = scoped.filter(t => t.status === 'hoan_thanh').length;
+            const doing = scoped.filter(t => t.status !== 'hoan_thanh').length;
+            const late = scoped.filter(t => t.status === 'qua_han').length;
+            const rate = total > 0 ? Math.round((done / total) * 100) : 0;
+
+            document.getElementById('kpiTotal').textContent = total;
+            document.getElementById('kpiDoing').textContent = doing;
+            document.getElementById('kpiLate').textContent = late;
+            document.getElementById('kpiDone').textContent = done;
+            document.getElementById('kpiDoneRate').textContent = `${rate}%`;
+        }
+
+        function renderTable() {
+            updateKPICards();
+            const list = getFilteredTasks();
+            const tbody = document.getElementById('tasksTableBody');
+
+            if (list.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="10" class="py-10 text-center text-slate-400">
+                            <i class="fa-regular fa-folder-open text-3xl mb-2 block text-slate-300"></i>
+                            <p class="font-medium text-slate-500">Không có nhiệm vụ nào phù hợp với điều kiện lọc hiện tại.</p>
+                        </td>
+                    </tr>`;
+                document.getElementById('tableFooterInfo').textContent = 'Hiển thị 0 nhiệm vụ';
+                return;
+            }
+
+            const canAssign = (currentRole === 'truong_phong' || currentRole === 'pho_phong');
+            const canClone = (currentRole === 'van_phong' || currentRole === 'truong_phong');
+
+            tbody.innerHTML = list.map((task, idx) => {
+                const src = SOURCE_CONFIG[task.source] || SOURCE_CONFIG.so_giao;
+                const st = STATUS_CONFIG[task.status] || STATUS_CONFIG.chua_thuc_hien;
+                const deadline = calculateDeadlineInfo(task);
+                const canDelete = canCurrentUserDeleteTask(task);
+
+                const dueHtml = task.dueDate
+                    ? `<span class="font-semibold text-slate-800">${formatDateVN(task.dueDate)}</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-medium">Không thời hạn</span>`;
+
+                const resultHtml = task.result
+                    ? `<div class="mt-1.5 text-[11px] text-emerald-700 bg-emerald-50/70 border border-emerald-200/80 rounded-md px-2 py-1">
+                         <i class="fa-solid fa-check-circle mr-1"></i><strong>Kết quả:</strong> ${task.result}
+                       </div>`
+                    : '';
+
+                return `
+                    <tr class="hover:bg-blue-50/30 transition">
+                        <td class="py-3 px-3 text-center font-semibold text-slate-500">${idx + 1}</td>
+                        <td class="py-3 px-3">
+                            <span class="font-bold text-slate-800 block">${task.code}</span>
+                            <span class="text-[11px] text-slate-400">Giao: ${formatDateVN(task.startDate)}</span>
+                        </td>
+                        <td class="py-3 px-3">
+                            <p class="font-medium text-slate-800 leading-snug">${task.title}</p>
+                            ${resultHtml}
+                        </td>
+                        <td class="py-3 px-3">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${src.badgeClass}">
+                                <span class="w-1.5 h-1.5 rounded-full ${src.dotClass}"></span>
+                                ${src.label}
+                            </span>
+                        </td>
+                        <td class="py-3 px-3 font-medium text-slate-700">${task.dept}</td>
+                        <td class="py-3 px-3">
+                            ${task.assignee
+                                ? `<span class="text-slate-800 font-medium">${task.assignee}</span>`
+                                : `<span class="italic text-slate-400 text-[11px]">Chưa phân công</span>`}
+                        </td>
+                        <td class="py-3 px-3 whitespace-nowrap">${dueHtml}</td>
+                        <td class="py-3 px-3 text-center">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] border ${deadline.badgeClass}">
+                                <i class="fa-solid ${deadline.icon}"></i>
+                                <span>${deadline.label}</span>
+                            </span>
+                        </td>
+                        <td class="py-3 px-3 text-center">
+                            <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold border ${st.badgeClass}">
+                                ${st.label}
+                            </span>
+                        </td>
+                        <td class="py-3 px-3 no-print">
+                            <div class="flex flex-col gap-1.5 w-24 mx-auto">
+                                <button type="button" onclick="openFeedbackModal(${task.id})" class="w-full px-2 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded-md text-[11px] font-semibold transition flex items-center justify-center gap-1 cursor-pointer">
+                                    <i class="fa-solid fa-pen-to-square"></i> Phản hồi
+                                </button>
+                                ${canAssign ? `
+                                <button type="button" onclick="openAssignModal(${task.id})" class="w-full px-2 py-1 bg-sky-600 hover:bg-sky-700 text-white rounded-md text-[11px] font-semibold transition flex items-center justify-center gap-1 cursor-pointer">
+                                    <i class="fa-solid fa-user-plus"></i> Giao việc
+                                </button>` : ''}
+                                ${canClone ? `
+                                <button type="button" onclick="openCloneTaskModal(${task.id})" class="w-full px-2 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-[11px] font-semibold transition flex items-center justify-center gap-1 cursor-pointer">
+                                    <i class="fa-solid fa-copy"></i> Nhân bản
+                                </button>` : ''}
+                                ${canDelete ? `
+                                <button type="button" onclick="openDeleteTaskModal(${task.id})" class="w-full px-2 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-md text-[11px] font-semibold transition flex items-center justify-center gap-1 cursor-pointer" title="Xóa nhiệm vụ">
+                                    <i class="fa-solid fa-trash-can"></i> Xóa
+                                </button>` : ''}
+                            </div>
+                        </td>
+                    </tr>`;
+            }).join('');
+
+            document.getElementById('tableFooterInfo').textContent = `Hiển thị ${list.length} nhiệm vụ (Sắp xếp theo hạn hoàn thành gần nhất)`;
+        }
+
+        // =========================================================================
+        // 5. XỬ LÝ MODAL THÊM MỚI & NHÂN BẢN NHIỆM VỤ ĐỊNH KỲ
+        // =========================================================================
+        function configureAddModalForRole(isClone = false) {
+            const sourceSelect = document.getElementById('newTaskSource');
+            const deptField = document.getElementById('addDeptField');
+            const assigneeField = document.getElementById('addAssigneeField');
+            const cloneBar = document.getElementById('cloneQuickShiftBar');
+
+            sourceSelect.innerHTML = '';
+            if (currentRole === 'van_phong') {
+                document.getElementById('modalAddTitle').innerHTML = `<i class="fa-solid fa-folder-plus text-amber-300"></i><span>${isClone ? 'Nhân bản nhiệm vụ (Văn phòng Sở)' : 'Văn phòng Sở nhập & giao nhiệm vụ'}</span>`;
+                sourceSelect.innerHTML = `
+                    <option value="bo_nganh_tw">Văn bản Bộ, ngành TW</option>
+                    <option value="ubnd_tinh">Văn bản của UBND tỉnh</option>
+                    <option value="so_giao" selected>Nhiệm vụ Sở giao</option>
+                `;
+                deptField.classList.remove('hidden');
+                assigneeField.classList.add('hidden');
+            } else {
+                document.getElementById('modalAddTitle').innerHTML = `<i class="fa-solid fa-folder-plus text-amber-300"></i><span>${isClone ? 'Nhân bản nhiệm vụ của Phòng' : 'Trưởng phòng thêm nhiệm vụ của Phòng'}</span>`;
+                sourceSelect.innerHTML = `
+                    <option value="noi_bo_phong" selected>Nhiệm vụ nội bộ phòng</option>
+                    <option value="bo_nganh_tw">Văn bản Bộ, ngành TW (Phòng nhận trực tiếp)</option>
+                    <option value="ubnd_tinh">Văn bản của UBND tỉnh (Phòng nhận trực tiếp)</option>
+                `;
+                deptField.classList.add('hidden');
+                assigneeField.classList.remove('hidden');
+            }
+
+            if (isClone) {
+                cloneBar.classList.remove('hidden');
+            } else {
+                cloneBar.classList.add('hidden');
+            }
+        }
+
+        function setNoDeadlineState(isNoDeadline) {
+            const cb = document.getElementById('newTaskNoDeadline');
+            const dueInput = document.getElementById('newTaskDue');
+            const reqMark = document.getElementById('dueRequiredMark');
+            cb.checked = isNoDeadline;
+            dueInput.disabled = isNoDeadline;
+            dueInput.required = !isNoDeadline;
+            if (isNoDeadline) {
+                dueInput.value = '';
+                reqMark.classList.add('hidden');
+            } else {
+                reqMark.classList.remove('hidden');
+            }
+        }
+
+        function openAddTaskModal() {
+            document.getElementById('formAddTask').reset();
+            document.getElementById('quickIOfficePasteBox').value = '';
+            configureAddModalForRole(false);
+            document.getElementById('newTaskStart').value = formatDateVN(SYSTEM_TODAY);
+            setNoDeadlineState(false);
+            document.getElementById('newTaskDue').value = '22/12/2026';
+            openModal('modalAddTask');
+        }
+
+        function addMonthsToISO(isoStr, months) {
+            const base = isoStr && /^\d{4}-\d{2}-\d{2}$/.test(isoStr) ? isoStr : SYSTEM_TODAY;
+            const [y, m, d] = base.split('-').map(Number);
+            const dt = new Date(y, m - 1 + months, d);
+            // Xử lý tràn ngày cuối tháng (VD: 31/01 + 1 tháng -> 28/02)
+            if (dt.getMonth() !== ((m - 1 + months) % 12 + 12) % 12) {
+                dt.setDate(0);
+            }
+            return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        }
+
+        let cloneBaseDueISO = SYSTEM_TODAY;
+
+        function openCloneTaskModal(taskId) {
+            const task = tasksData.find(t => t.id === taskId);
+            if (!task) return;
+
+            document.getElementById('formAddTask').reset();
+            document.getElementById('quickIOfficePasteBox').value = '';
+            configureAddModalForRole(true);
+
+            if ([...document.getElementById('newTaskSource').options].some(o => o.value === task.source)) {
+                document.getElementById('newTaskSource').value = task.source;
+            }
+            document.getElementById('newTaskCode').value = task.code;
+            document.getElementById('newTaskTitle').value = task.title;
+            document.getElementById('newTaskDept').value = task.dept;
+            if (task.assignee) {
+                document.getElementById('newTaskAssignee').value = task.assignee;
+            }
+
+            document.getElementById('newTaskStart').value = formatDateVN(SYSTEM_TODAY);
+
+            if (!task.dueDate) {
+                cloneBaseDueISO = SYSTEM_TODAY;
+                setNoDeadlineState(true);
+            } else {
+                cloneBaseDueISO = task.dueDate;
+                setNoDeadlineState(false);
+                document.getElementById('newTaskDue').value = formatDateVN(addMonthsToISO(cloneBaseDueISO, 1));
+            }
+
+            openModal('modalAddTask');
+            showToast('Đã sao chép nội dung nhiệm vụ để nhân bản kỳ tiếp theo!', 'info');
+        }
+
+        function shiftCloneDeadline(months) {
+            setNoDeadlineState(false);
+            const nextISO = addMonthsToISO(cloneBaseDueISO, months);
+            document.getElementById('newTaskDue').value = formatDateVN(nextISO);
+            showToast(`Đã cộng thêm +${months} tháng vào hạn hoàn thành!`, 'info');
+        }
+
+        document.getElementById('newTaskNoDeadline').addEventListener('change', function () {
+            setNoDeadlineState(this.checked);
+            if (!this.checked && !document.getElementById('newTaskDue').value) {
+                document.getElementById('newTaskDue').value = '22/12/2026';
+            }
+        });
+
+        document.getElementById('formAddTask').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const isVP = currentRole === 'van_phong';
+            const sourceVal = document.getElementById('newTaskSource').value;
+            const codeVal = document.getElementById('newTaskCode').value.trim();
+            const titleVal = document.getElementById('newTaskTitle').value.trim();
+            const deptVal = isVP ? document.getElementById('newTaskDept').value : 'Phòng Công chức, viên chức';
+            const assigneeVal = isVP ? '' : document.getElementById('newTaskAssignee').value;
+
+            const startISO = parseDateVNToISO(document.getElementById('newTaskStart').value);
+            if (!startISO) {
+                showToast('Ngày giao nhiệm vụ chưa đúng định dạng dd/mm/yyyy!', 'info');
+                return;
+            }
+
+            const isNoDeadline = document.getElementById('newTaskNoDeadline').checked;
+            let dueISO = '';
+            if (!isNoDeadline) {
+                dueISO = parseDateVNToISO(document.getElementById('newTaskDue').value);
+                if (!dueISO) {
+                    showToast('Hạn hoàn thành chưa đúng định dạng dd/mm/yyyy!', 'info');
+                    return;
+                }
+            }
+
+            const newId = tasksData.length > 0 ? Math.max(...tasksData.map(t => t.id)) + 1 : 1;
+            const initialStatus = assigneeVal ? 'dang_thuc_hien' : 'chua_thuc_hien';
+
+            tasksData.unshift({
+                id: newId,
+                code: codeVal,
+                title: titleVal,
+                source: sourceVal,
+                createdByRole: currentRole,
+                dept: deptVal,
+                assignee: assigneeVal,
+                startDate: startISO,
+                dueDate: dueISO,
+                completedDate: '',
+                status: initialStatus,
+                result: '',
+                logs: [{
+                    user: ROLE_INFO[currentRole].name,
+                    time: '03/12/2026 (Vừa xong)',
+                    text: `Khởi tạo nhiệm vụ mới (${SOURCE_CONFIG[sourceVal]?.label || sourceVal}).`
+                }]
+            });
+
+            closeModal('modalAddTask');
+            renderTable();
+            showToast('Đã thêm và giao nhiệm vụ mới thành công!');
+        });
+
+        // =========================================================================
+        // 5B. PHÂN QUYỀN & XỬ LÝ XÓA NHIỆM VỤ
+        // =========================================================================
+        function canCurrentUserDeleteTask(task) {
+            const creator = task.createdByRole || (task.source === 'noi_bo_phong' ? 'truong_phong' : 'van_phong');
+            // Nhiệm vụ do Văn phòng Sở giao: chỉ Văn phòng Sở mới được xóa
+            if (creator === 'van_phong') {
+                return currentRole === 'van_phong';
+            }
+            // Nhiệm vụ do phòng tự giao: chỉ Trưởng phòng của phòng đó mới được xóa
+            if (creator === 'truong_phong') {
+                return currentRole === 'truong_phong' && task.dept === 'Phòng Công chức, viên chức';
+            }
+            return false;
+        }
+
+        function openDeleteTaskModal(taskId) {
+            const task = tasksData.find(t => t.id === taskId);
+            if (!task) return;
+
+            if (!canCurrentUserDeleteTask(task)) {
+                showToast('Bạn không có quyền xóa nhiệm vụ do cấp trên giao!', 'info');
+                return;
+            }
+
+            document.getElementById('deleteTaskId').value = task.id;
+            document.getElementById('deleteTaskCode').textContent = `Số hiệu / Mã: ${task.code}`;
+            document.getElementById('deleteTaskTitle').textContent = task.title;
+            const creatorLabel = (task.createdByRole === 'van_phong' || task.source !== 'noi_bo_phong')
+                ? 'Văn phòng Sở giao'
+                : `Đơn vị tự giao (${task.dept})`;
+            document.getElementById('deleteTaskMeta').textContent = `Nguồn tạo: ${creatorLabel} • Hạn HT: ${task.dueDate ? formatDateVN(task.dueDate) : 'Không thời hạn'}`;
+
+            openModal('modalDeleteTask');
+        }
+
+        function confirmDeleteTask() {
+            const taskId = parseInt(document.getElementById('deleteTaskId').value, 10);
+            const idx = tasksData.findIndex(t => t.id === taskId);
+            if (idx === -1) return;
+
+            const task = tasksData[idx];
+            if (!canCurrentUserDeleteTask(task)) {
+                closeModal('modalDeleteTask');
+                showToast('Không có quyền xóa nhiệm vụ này!', 'info');
+                return;
+            }
+
+            tasksData.splice(idx, 1);
+            closeModal('modalDeleteTask');
+            renderTable();
+            showToast(`Đã xóa nhiệm vụ [${task.code}] khỏi hệ thống!`);
+        }
+
+        // =========================================================================
+        // 6. XỬ LÝ GIAO VIỆC CHO PHÓ PHÒNG / CHUYÊN VIÊN
+        // =========================================================================
+        function openAssignModal(taskId) {
+            const task = tasksData.find(t => t.id === taskId);
+            if (!task) return;
+
+            document.getElementById('assignTaskId').value = task.id;
+            document.getElementById('assignTaskTitle').textContent = `[${task.code}] ${task.title}`;
+            document.getElementById('assignNote').value = '';
+
+            const staffSelect = document.getElementById('assignStaffSelect');
+            if (currentRole === 'truong_phong') {
+                staffSelect.innerHTML = `
+                    <option value="Trần Thị Bình (Phó Trưởng phòng)">Trần Thị Bình - Phó Trưởng phòng</option>
+                    <option value="Nguyễn Văn An (Chuyên viên)">Nguyễn Văn An - Chuyên viên</option>
+                    <option value="Lê Hoàng Nam (Chuyên viên)">Lê Hoàng Nam - Chuyên viên</option>
+                `;
+            } else {
+                staffSelect.innerHTML = `
+                    <option value="Nguyễn Văn An (Chuyên viên)">Nguyễn Văn An - Chuyên viên</option>
+                    <option value="Lê Hoàng Nam (Chuyên viên)">Lê Hoàng Nam - Chuyên viên</option>
+                `;
+            }
+
+            openModal('modalAssign');
+        }
+
+        document.getElementById('formAssign').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const taskId = parseInt(document.getElementById('assignTaskId').value, 10);
+            const staff = document.getElementById('assignStaffSelect').value;
+            const note = document.getElementById('assignNote').value.trim() || 'Phân công chủ trì tham mưu thực hiện nhiệm vụ.';
+
+            const task = tasksData.find(t => t.id === taskId);
+            if (!task) return;
+
+            task.assignee = staff;
+            if (task.status === 'chua_thuc_hien') {
+                task.status = 'dang_thuc_hien';
+            }
+            task.logs.push({
+                user: ROLE_INFO[currentRole].name,
+                time: '03/12/2026 (Vừa xong)',
+                text: `Giao việc cho ${staff}. Chỉ đạo: ${note}`
+            });
+
+            closeModal('modalAssign');
+            renderTable();
+            showToast(`Đã phân công nhiệm vụ cho ${staff}!`);
+        });
+
+        // =========================================================================
+        // 7. PHẢN HỒI KẾT QUẢ & TỰ ĐỘNG TÍNH TOÁN ĐÚNG HẠN / QUÁ HẠN
+        // =========================================================================
+        function updateFeedbackAutoCalcPreview() {
+            const taskId = parseInt(document.getElementById('fbTaskId').value, 10);
+            const task = tasksData.find(t => t.id === taskId);
+            const previewEl = document.getElementById('fbAutoCalcPreview');
+            if (!task || !previewEl) return;
+
+            const rawDate = document.getElementById('fbCompletedDate').value.trim();
+            if (!rawDate) {
+                previewEl.innerHTML = `<span class="text-sky-700"><i class="fa-solid fa-spinner mr-1"></i>Chưa nhập ngày hoàn thành → Hệ thống ghi nhận trạng thái <strong>Đang thực hiện</strong>.</span>`;
+                return;
+            }
+
+            const compISO = parseDateVNToISO(rawDate);
+            if (!compISO) {
+                previewEl.innerHTML = `<span class="text-rose-600"><i class="fa-solid fa-circle-exclamation mr-1"></i>Vui lòng nhập đủ ngày theo định dạng dd/mm/yyyy.</span>`;
+                return;
+            }
+
+            if (!task.dueDate) {
+                previewEl.innerHTML = `<span class="text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>Nhiệm vụ không thời hạn → Tự động ghi nhận <strong>Hoàn thành (${rawDate})</strong>.</span>`;
+                return;
+            }
+
+            const diff = diffDaysISO(compISO, task.dueDate);
+            if (diff >= 0) {
+                previewEl.innerHTML = `<span class="text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>Tự động tính toán: <strong>Hoàn thành đúng hạn</strong> (sớm/đúng ${diff} ngày so với hạn ${formatDateVN(task.dueDate)}).</span>`;
+            } else {
+                previewEl.innerHTML = `<span class="text-amber-700"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Tự động tính toán: <strong>Hoàn thành quá hạn ${Math.abs(diff)} ngày</strong> (so với hạn ${formatDateVN(task.dueDate)}).</span>`;
+            }
+        }
+
+        function setCompletedToday() {
+            document.getElementById('fbCompletedDate').value = formatDateVN(SYSTEM_TODAY);
+            updateFeedbackAutoCalcPreview();
+        }
+
+        function clearCompletedDate() {
+            document.getElementById('fbCompletedDate').value = '';
+            updateFeedbackAutoCalcPreview();
+        }
+
+        function openFeedbackModal(taskId) {
+            const task = tasksData.find(t => t.id === taskId);
+            if (!task) return;
+
+            document.getElementById('fbTaskId').value = task.id;
+            document.getElementById('fbTaskCode').textContent = task.code;
+            const src = SOURCE_CONFIG[task.source] || SOURCE_CONFIG.so_giao;
+            document.getElementById('fbTaskSourceBadge').innerHTML = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${src.badgeClass}">${src.label}</span>`;
+            document.getElementById('fbTaskMeta').textContent = `${task.dept} • Hạn HT: ${task.dueDate ? formatDateVN(task.dueDate) : 'Không thời hạn'}`;
+            document.getElementById('fbTaskTitle').textContent = task.title;
+
+            const deadline = calculateDeadlineInfo(task);
+            const summaryEl = document.getElementById('fbDeadlineSummary');
+            summaryEl.className = `p-2.5 rounded-lg border text-xs font-medium flex items-center justify-between ${deadline.badgeClass}`;
+            summaryEl.innerHTML = `<span>Tình trạng thời hạn hiện tại:</span><span><i class="fa-solid ${deadline.icon} mr-1"></i>${deadline.label}</span>`;
+
+            document.getElementById('fbCompletedDate').value = task.completedDate ? formatDateVN(task.completedDate) : '';
+            document.getElementById('fbResult').value = task.result || '';
+            updateFeedbackAutoCalcPreview();
+
+            // Render nhật ký xử lý
+            const logsContainer = document.getElementById('fbLogsContainer');
+            document.getElementById('fbLogCount').textContent = `${task.logs.length} lượt`;
+            logsContainer.innerHTML = task.logs.slice().reverse().map(l => `
+                <div class="bg-slate-50 border border-slate-200/90 border-l-4 border-l-blue-600 rounded-lg p-2.5 text-xs">
+                    <div class="flex items-center justify-between text-[11px] mb-1">
+                        <span class="font-bold text-slate-800">${l.user}</span>
+                        <span class="text-slate-400">${l.time}</span>
+                    </div>
+                    <p class="text-slate-700 leading-relaxed">${l.text}</p>
+                </div>
+            `).join('');
+
+            openModal('modalFeedback');
+        }
+
+        document.getElementById('fbCompletedDate').addEventListener('input', updateFeedbackAutoCalcPreview);
+
+        document.getElementById('formFeedback').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const taskId = parseInt(document.getElementById('fbTaskId').value, 10);
+            const task = tasksData.find(t => t.id === taskId);
+            if (!task) return;
+
+            const rawCompDate = document.getElementById('fbCompletedDate').value.trim();
+            const resultText = document.getElementById('fbResult').value.trim();
+
+            let compISO = '';
+            if (rawCompDate) {
+                compISO = parseDateVNToISO(rawCompDate);
+                if (!compISO) {
+                    showToast('Thời gian hoàn thành chưa đúng định dạng dd/mm/yyyy!', 'info');
+                    return;
+                }
+            }
+
+            task.completedDate = compISO;
+            task.result = resultText;
+
+            let logNote = '';
+            if (compISO) {
+                task.status = 'hoan_thanh';
+                if (!task.dueDate) {
+                    logNote = `Cập nhật hoàn thành ngày ${rawCompDate} (Không thời hạn). Kết quả: ${resultText}`;
+                } else {
+                    const diff = diffDaysISO(compISO, task.dueDate);
+                    const rateStr = diff >= 0 ? 'Hoàn thành đúng hạn' : `Hoàn thành quá hạn ${Math.abs(diff)} ngày`;
+                    logNote = `Cập nhật hoàn thành ngày ${rawCompDate} (${rateStr}). Kết quả: ${resultText}`;
+                }
+            } else {
+                task.status = (task.dueDate && task.dueDate < SYSTEM_TODAY) ? 'qua_han' : 'dang_thuc_hien';
+                logNote = `Cập nhật tiến độ thực hiện: ${resultText}`;
+            }
+
+            task.logs.push({
+                user: ROLE_INFO[currentRole].name,
+                time: '03/12/2026 (Vừa xong)',
+                text: logNote
+            });
+
+            closeModal('modalFeedback');
+            renderTable();
+            showToast('Đã lưu phản hồi kết quả thực hiện nhiệm vụ!');
+        });
+
+        // =========================================================================
+        // 8. BÓC TÁCH THÔNG MINH NỘI DUNG SAO CHÉP TỪ VNPT-iOFFICE
+        // =========================================================================
+        function parseIOfficeRawText(raw) {
+            if (!raw || typeof raw !== 'string') return null;
+
+            // Bỏ qua nếu vô tình dán nhầm mã javascript bookmarklet
+            if (/^\s*javascript:/i.test(raw) || raw.includes('querySelectorAll')) {
+                return { isCodeError: true };
+            }
+
+            // Chuẩn hóa khoảng trắng nhưng giữ cấu trúc dòng
+            const normalized = raw.replace(/\r/g, '\n');
+
+            // 1. Trích xuất Số ký hiệu (cắt sạch "- Ngày ban hành:...", "Cơ quan ban hành:...")
+            let code = '';
+            const codeMatch = normalized.match(/Số\s*(?:,\s*)?ký\s*hiệu\s*:\s*([^\n]+)/i);
+            if (codeMatch) {
+                code = codeMatch[1]
+                    .split(/\s*[-–]\s*Ngày\s*ban\s*hành\s*:|\s*Cơ\s*quan\s*ban\s*hành\s*:|\s*Ngày\s*đến\s*:|\s*Số\s*đến\s*:/i)[0]
+                    .trim();
+            }
+
+            // 2. Trích xuất Cơ quan ban hành để phân loại Nguồn giao
+            let agency = '';
+            const agencyMatch = normalized.match(/Cơ\s*quan\s*ban\s*hành\s*:\s*([^\n]+)/i);
+            if (agencyMatch) {
+                agency = agencyMatch[1]
+                    .split(/\s*Nơi\s*lưu\s*bản\s*chính\s*:|\s*Người\s*ký\s*:|\s*Loại\s*văn\s*bản\s*:/i)[0]
+                    .trim();
+            }
+
+            let source = 'so_giao';
+            if (/Bộ\s+|Chính\s*phủ|Thủ\s*tướng|Văn\s*phòng\s*Chính\s*phủ|Ban\s*Tổ\s*chức\s*Trung\s*ương/i.test(agency) || /\/BNV-|\/VPCP-|\/BTP-|\/BTC-/i.test(code)) {
+                source = 'bo_nganh_tw';
+            } else if (/UBND\s*tỉnh|Ủy\s*ban\s*nhân\s*dân\s*tỉnh|Tỉnh\s*ủy|HĐND\s*tỉnh/i.test(agency) || /\/UBND-|\/TU-|\/HĐND-/i.test(code)) {
+                source = 'ubnd_tinh';
+            } else if (/Sở\s*Nội\s*vụ/i.test(agency) || /\/SNV-/i.test(code)) {
+                source = 'so_giao';
+            } else if (agency) {
+                // Văn bản từ các sở, ngành khác gửi đến -> Sở giao phòng tham mưu
+                source = 'so_giao';
+            }
+
+            // 3. Trích xuất Trích yếu / Nội dung nhiệm vụ (cắt sạch "Số đến:...", "Số ký hiệu:...")
+            let title = '';
+            const titleMatch = normalized.match(/Trích\s*yếu(?:\s*nội\s*dung)?\s*:\s*([\s\S]*?)(?=\n?\s*(?:Số\s*đến\s*:|Số\s*(?:,\s*)?ký\s*hiệu\s*:|Cơ\s*quan\s*ban\s*hành\s*:|Nơi\s*lưu\s*bản\s*chính\s*:|Người\s*ký|Lãnh\s*đạo\s*phê\s*duyệt|Hạn\s*xử\s*lý\s*:|Loại\s*văn\s*bản\s*:))/i);
+            if (titleMatch) {
+                title = titleMatch[1].replace(/\s+/g, ' ').trim();
+            } else {
+                // Dự phòng: lấy đoạn văn bản đứng ngay trước "Số đến:" hoặc "Số ký hiệu:"
+                const beforeMeta = normalized.split(/Số\s*đến\s*:|Số\s*(?:,\s*)?ký\s*hiệu\s*:/i)[0];
+                const lines = beforeMeta.split('\n').map(s => s.trim()).filter(s => s.length > 10 && !/VNPT|iOffice|Xem chi tiết|Trang chủ|Văn bản đến/i.test(s));
+                if (lines.length > 0) {
+                    title = lines[lines.length - 1];
+                }
+            }
+
+            // 4. Trích xuất Ngày ban hành / Ngày đến -> Ngày giao nhiệm vụ (dd/mm/yyyy)
+            let startDate = '';
+            const startMatch = normalized.match(/(?:Ngày\s*ban\s*hành|Ngày\s*đến)\s*:\s*(\d{1,2}\/\d{1,2}\/\d{4})/i);
+            if (startMatch) {
+                startDate = startMatch[1];
+            }
+
+            // 5. Trích xuất Hạn xử lý -> Hạn hoàn thành (nếu trống thì đánh dấu Không thời hạn)
+            let dueDate = '';
+            const dueMatch = normalized.match(/Hạn\s*xử\s*lý\s*:\s*(\d{1,2}\/\d{1,2}\/\d{4})/i);
+            if (dueMatch) {
+                dueDate = dueMatch[1];
+            }
+
+            if (!code && !title) return null;
+            return { code, title, source, startDate, dueDate };
+        }
+
+        function applyParsedIOfficeData(parsed) {
+            if (!parsed) {
+                showToast('Chưa nhận diện được thông tin văn bản VNPT-iOffice trong nội dung vừa dán!', 'info');
+                return false;
+            }
+            if (parsed.isCodeError) {
+                showToast('Bộ nhớ tạm đang chứa mã script cũ. Hãy bôi đen nội dung trang văn bản trên VNPT-iOffice (Ctrl+A, Ctrl+C) rồi thử lại!', 'info');
+                return false;
+            }
+
+            if (parsed.code) document.getElementById('newTaskCode').value = parsed.code;
+            if (parsed.title) document.getElementById('newTaskTitle').value = parsed.title;
+
+            const srcSelect = document.getElementById('newTaskSource');
+            if ([...srcSelect.options].some(o => o.value === parsed.source)) {
+                srcSelect.value = parsed.source;
+            }
+
+            if (parsed.startDate) {
+                document.getElementById('newTaskStart').value = parsed.startDate;
+            }
+
+            if (parsed.dueDate) {
+                setNoDeadlineState(false);
+                document.getElementById('newTaskDue').value = parsed.dueDate;
+            } else {
+                setNoDeadlineState(true);
+            }
+
+            showToast(`Đã bóc tách văn bản ${parsed.code || ''} từ VNPT-iOffice!`);
+            return true;
+        }
+
+        function openQuickImportFromIOffice() {
+            if (currentRole !== 'van_phong' && currentRole !== 'truong_phong') {
+                showToast('Chỉ Văn phòng Sở hoặc Trưởng phòng mới có quyền tạo nhiệm vụ mới!', 'info');
+                return;
+            }
+            openAddTaskModal();
+            readFromClipboardToForm(true);
+        }
+
+        async function readFromClipboardToForm(silentIfEmpty = false) {
+            try {
+                if (!navigator.clipboard || !navigator.clipboard.readText) {
+                    if (!silentIfEmpty) showToast('Hãy nhấn Ctrl + V trực tiếp vào ô màu tím bên dưới!', 'info');
+                    document.getElementById('quickIOfficePasteBox').focus();
+                    return;
+                }
+                const text = await navigator.clipboard.readText();
+                if (!text || !text.trim()) {
+                    if (!silentIfEmpty) showToast('Bộ nhớ tạm đang trống. Hãy sao chép nội dung bên VNPT-iOffice trước!', 'info');
+                    return;
+                }
+                const parsed = parseIOfficeRawText(text);
+                if (parsed && !parsed.isCodeError) {
+                    document.getElementById('quickIOfficePasteBox').value = text.trim();
+                    applyParsedIOfficeData(parsed);
+                } else if (!silentIfEmpty) {
+                    applyParsedIOfficeData(parsed);
+                }
+            } catch (err) {
+                if (!silentIfEmpty) {
+                    showToast('Trình duyệt hạn chế đọc tự động — bạn hãy bấm Ctrl + V vào ô màu tím bên dưới!', 'info');
+                }
+                document.getElementById('quickIOfficePasteBox').focus();
+            }
+        }
+
+        document.getElementById('quickIOfficePasteBox').addEventListener('input', function () {
+            const parsed = parseIOfficeRawText(this.value);
+            if (parsed) applyParsedIOfficeData(parsed);
+        });
+
+        function copyBookmarkletCode() {
+            const code = document.getElementById('bookmarkletDragLink').getAttribute('href');
+            const temp = document.createElement('textarea');
+            temp.value = code;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            temp.remove();
+            showToast('Đã sao chép mã Bookmarklet vào bộ nhớ tạm!');
+        }
+
+        function simulateIOfficeImport() {
+            closeModal('modalBookmarklet');
+            openAddTaskModal();
+            const sampleText = `Trích yếu: báo cáo tình hình thực hiện chế độ tự chủ năm 2026\nSố đến: 54055 - Ngày đến: 01/12/2026\nSố ký hiệu: 6390/STC-TCHCSN - Ngày ban hành: 01/12/2026\nCơ quan ban hành: Sở Tài Chính Tỉnh Sơn La\nHạn xử lý:   Loại văn bản: Công văn`;
+            document.getElementById('quickIOfficePasteBox').value = sampleText;
+            applyParsedIOfficeData(parseIOfficeRawText(sampleText));
+        }
+
+        // =========================================================================
+        // 9. BỘ LỌC KỲ BÁO CÁO, XUẤT EXCEL & IN BÁO CÁO
+        // =========================================================================
+        document.getElementById('filterPeriodType').addEventListener('change', function () {
+            const val = this.value;
+            const pVal = document.getElementById('filterPeriodVal');
+            pVal.innerHTML = '';
+            if (val === 'month') {
+                pVal.disabled = false;
+                pVal.classList.remove('bg-slate-100', 'text-slate-500');
+                pVal.classList.add('bg-white', 'text-slate-700');
+                for (let i = 1; i <= 12; i++) {
+                    pVal.innerHTML += `<option value="${i}">Tháng ${i}</option>`;
+                }
+            } else if (val === 'quarter') {
+                pVal.disabled = false;
+                pVal.classList.remove('bg-slate-100', 'text-slate-500');
+                pVal.classList.add('bg-white', 'text-slate-700');
+                for (let i = 1; i <= 4; i++) {
+                    pVal.innerHTML += `<option value="${i}">Quý ${i}</option>`;
+                }
+            } else {
+                pVal.disabled = true;
+                pVal.classList.add('bg-slate-100', 'text-slate-500');
+                pVal.classList.remove('bg-white', 'text-slate-700');
+                pVal.innerHTML = '<option value="">--</option>';
+            }
+            renderTable();
+        });
+
+        ['filterProgressStatus', 'filterPeriodVal', 'filterYear', 'filterSource', 'filterDept'].forEach(id => {
+            document.getElementById(id).addEventListener('change', renderTable);
+        });
+        document.getElementById('filterKeyword').addEventListener('input', renderTable);
+
+        document.getElementById('btnResetFilters').addEventListener('click', function () {
+            document.getElementById('filterProgressStatus').value = 'chua_hoan_thanh';
+            document.getElementById('filterPeriodType').value = 'all';
+            document.getElementById('filterPeriodType').dispatchEvent(new Event('change'));
+            document.getElementById('filterSource').value = '';
+            document.getElementById('filterDept').value = '';
+            document.getElementById('filterKeyword').value = '';
+            renderTable();
+            showToast('Đã đặt lại bộ lọc mặc định (Nhiệm vụ chưa hoàn thành)!', 'info');
+        });
+
+        document.getElementById('roleSelector').addEventListener('change', function () {
+            currentRole = this.value;
+            updateUIByRole();
+        });
+
+        // Xuất báo cáo Excel (.xls chuẩn HTML Table có UTF-8 BOM mở trực tiếp bằng Excel)
+        document.getElementById('btnExportExcel').addEventListener('click', function () {
+            const list = getFilteredTasks();
+            if (list.length === 0) {
+                showToast('Không có dữ liệu nhiệm vụ để xuất báo cáo!', 'info');
+                return;
+            }
+
+            const rowsHtml = list.map((t, i) => {
+                const src = SOURCE_CONFIG[t.source]?.label || t.source;
+                const st = STATUS_CONFIG[t.status]?.label || t.status;
+                const dl = calculateDeadlineInfo(t).label;
+                return `
+                    <tr>
+                        <td style="text-align:center;">${i + 1}</td>
+                        <td>${t.code}</td>
+                        <td>${t.title}</td>
+                        <td>${src}</td>
+                        <td>${t.dept}</td>
+                        <td>${t.assignee || 'Chưa phân công'}</td>
+                        <td style="text-align:center;">${formatDateVN(t.startDate)}</td>
+                        <td style="text-align:center;">${t.dueDate ? formatDateVN(t.dueDate) : 'Không thời hạn'}</td>
+                        <td style="text-align:center;">${dl}</td>
+                        <td style="text-align:center;">${st}</td>
+                        <td>${t.result || ''}</td>
+                    </tr>`;
+            }).join('');
+
+            const excelHtml = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+                <head><meta charset="UTF-8"></head>
+                <body>
+                    <h3 style="text-align:center;">UBND TỈNH SƠN LA - SỞ NỘI VỤ</h3>
+                    <h2 style="text-align:center;">BÁO CÁO TÌNH HÌNH THỰC HIỆN NHIỆM VỤ</h2>
+                    <p style="text-align:center;">Ngày xuất báo cáo: 03/12/2026</p>
+                    <table border="1" cellpadding="5" cellspacing="0">
+                        <thead>
+                            <tr style="background-color:#d9e1f2; font-weight:bold;">
+                                <th>STT</th>
+                                <th>Số hiệu / Mã VB</th>
+                                <th>Nội dung nhiệm vụ</th>
+                                <th>Nguồn giao</th>
+                                <th>Phòng chủ trì</th>
+                                <th>Người thực hiện</th>
+                                <th>Ngày giao</th>
+                                <th>Hạn hoàn thành</th>
+                                <th>Tiến độ (Thời hạn)</th>
+                                <th>Trạng thái</th>
+                                <th>Kết quả thực hiện</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                </body>
+                </html>`;
+
+            const blob = new Blob(['\ufeff', excelHtml], { type: 'application/vnd.ms-excel;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Bao_cao_Nhiem_vu_SNV_SonLa_${SYSTEM_TODAY}.xls`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('Đã xuất báo cáo Excel thành công!');
+        });
+
+        document.getElementById('btnPrintReport').addEventListener('click', function () {
+            window.print();
+        });
+
+        // =========================================================================
+        // 10. KHỞI TẠO HỆ THỐNG KHI TẢI TRANG
+        // =========================================================================
+        window.onload = function () {
+            attachDateMask('newTaskStart');
+            attachDateMask('newTaskDue');
+            attachDateMask('fbCompletedDate');
+            updateUIByRole();
+        };
+    </script>
+</body>
+</html>

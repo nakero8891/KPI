@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SNV Sơn La — Lấy dữ liệu Văn bản đến/đi</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">SNV</div>
+      <div>
+        <div class="brand-title">Sở Nội vụ Sơn La</div>
+        <div class="brand-sub" id="userStatusText">Chưa kết nối hệ thống</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btnOpenSidePanel" class="icon-btn" title="Mở dạng Bảng bên cạnh (tự động đồng bộ khi chuyển văn bản trên iOffice)">◫</button>
+      <button id="btnOpenWebApp" class="icon-btn" title="Mở Hệ thống Theo dõi Nhiệm vụ">↗</button>
+      <button id="btnToggleSettings" class="icon-btn" title="Cấu hình máy chủ / Tài khoản">⚙</button>
+    </div>
+  </header>
+
+  <div id="toastBox" class="toast hidden"></div>
+
+  <!-- KHU VỰC ĐĂNG NHẬP / CẤU HÌNH -->
+  <section id="loginSection" class="card hidden">
+    <h2 class="section-title">Kết nối &amp; Đăng nhập Hệ thống</h2>
+    <div class="field">
+      <label for="serverUrlInput">Địa chỉ máy chủ hệ thống</label>
+      <input id="serverUrlInput" type="text" placeholder="http://localhost:3005" value="http://localhost:3005">
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="loginUsername">Tài khoản đơn vị</label>
+        <input id="loginUsername" type="text" placeholder="vd: vps, khtc, tccb..." autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="loginPassword">Mật khẩu</label>
+        <input id="loginPassword" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password">
+      </div>
+    </div>
+    <div class="row-actions">
+      <button id="btnLogin" class="btn btn-primary" type="button">Đăng nhập</button>
+      <button id="btnCancelSettings" class="btn btn-ghost hidden" type="button">Đóng</button>
+    </div>
+    <p class="hint">Mặc định: <code>vps</code> / <code>tccb</code> / <code>cchc</code> / <code>xdcq</code> / <code>tdkt</code> / <code>khtc</code> / <code>ldvl</code> / <code>ttltvlncc</code>.</p>
+  </section>
+
+  <!-- KHU VỰC LÀM VIỆC CHÍNH -->
+  <main id="mainSection" class="hidden">
+    <section class="scan-bar">
+      <button id="btnScanPage" class="btn btn-scan" type="button">⚡ Lấy dữ liệu iOffice</button>
+      <button id="btnToggleRawBox" class="btn btn-ghost btn-sm" type="button">Dán thủ công</button>
+      <button id="btnLogout" class="btn btn-ghost btn-sm" type="button" title="Đăng xuất">Thoát</button>
+    </section>
+
+    <section id="rawPasteSection" class="card hidden">
+      <label for="rawTextInput">Dán nội dung văn bản (hoặc JSON API VNPT-iOffice) để bóc tách thủ công</label>
+      <textarea id="rawTextInput" rows="4" placeholder="Dán nội dung chi tiết văn bản đến hoặc văn bản đi vào đây..."></textarea>
+      <div class="row-actions">
+        <button id="btnParseRaw" class="btn btn-secondary btn-sm" type="button">Phân tích ngay</button>
+        <button id="btnClearRaw" class="btn btn-ghost btn-sm" type="button">Xóa</button>
+      </div>
+    </section>
+
+    <div id="detectBanner" class="banner hidden"></div>
+
+    <div class="tabs" role="tablist">
+      <button id="tabIncoming" class="tab active" type="button" role="tab">📥 Văn bản đến (Giao NV)</button>
+      <button id="tabOutgoing" class="tab" type="button" role="tab">📤 Văn bản đi (Phản hồi)</button>
+    </div>
+
+    <!-- TAB 1: VĂN BẢN ĐẾN (GIAO NHIỆM VỤ) -->
+    <form id="incomingForm" class="card form-body">
+      <div id="duplicateWarning" class="alert alert-warn hidden"></div>
+      <div id="incomingParseSummary" class="alert alert-info hidden"></div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="inTaskCode">Số, ký hiệu <span class="req">*</span></label>
+          <input id="inTaskCode" type="text" required placeholder="vd: 3209/QĐ-UBND">
+        </div>
+        <div class="field">
+          <label for="inSourceType">Nguồn giao</label>
+          <select id="inSourceType">
+            <option value="bo_nganh_tw">Bộ, ngành TW</option>
+            <option value="ubnd_tinh">UBND tỉnh</option>
+            <option value="so_nganh" selected>Sở, ngành giao</option>
+            <option value="vps_noi_bo">Nội bộ VPS</option>
+            <option value="phong_noi_bo">Nội bộ phòng</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="inTitle">Trích yếu / Nội dung nhiệm vụ <span class="req">*</span></label>
+        <textarea id="inTitle" rows="3" required placeholder="Nội dung nhiệm vụ theo văn bản đến..."></textarea>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="inOwnerDept">Phòng chủ trì <span class="req">*</span></label>
+          <select id="inOwnerDept"></select>
+        </div>
+        <div class="field">
+          <label for="inTaskGroup">Nhóm nhiệm vụ (PL1)</label>
+          <select id="inTaskGroup">
+            <option value="">-- Chọn nhóm (N1-N5) --</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="inCoordDeptsSection" class="field hidden">
+        <div class="label-row">
+          <label>Phòng phối hợp</label>
+          <label class="inline-check"><input id="inCoordSelectAll" type="checkbox"> Chọn tất cả</label>
+        </div>
+        <div id="inCoordDeptsList" class="check-grid"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="inStartDate">Ngày giao / Ngày VB <span class="req">*</span></label>
+          <input id="inStartDate" type="date" required>
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label for="inDueDate">Hạn hoàn thành</label>
+            <label class="inline-check"><input id="inNoDeadline" type="checkbox"> Không thời hạn</label>
+          </div>
+          <input id="inDueDate" type="date">
+        </div>
+      </div>
+
+      <div id="inInlineAssignSection" class="sub-card hidden">
+        <div class="sub-title">Phân công công chức (Đơn vị chủ trì)</div>
+        <div class="field">
+          <label for="inLeadStaff">Công chức chủ trì</label>
+          <select id="inLeadStaff">
+            <option value="">-- Chưa phân công --</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Công chức phối hợp</label>
+          <div id="inCoordStaffList" class="check-grid"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="inNote">Ghi chú / Chuỗi bút phê lãnh đạo</label>
+        <textarea id="inNote" rows="2" placeholder="Bút phê lãnh đạo Sở, lãnh đạo phòng..."></textarea>
+      </div>
+
+      <div class="row-actions">
+        <button id="btnSubmitIncoming" class="btn btn-primary btn-block" type="submit">✓ Tạo nhiệm vụ trên Hệ thống</button>
+      </div>
+    </form>
+
+    <!-- TAB 2: VĂN BẢN ĐI (PHẢN HỒI NHIỆM VỤ) -->
+    <form id="outgoingForm" class="card form-body hidden">
+      <div id="outgoingParseSummary" class="alert alert-info hidden"></div>
+      <div id="relatedDocsBox" class="alert alert-success hidden"></div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="outDocCode">Số, ký hiệu VB đi</label>
+          <input id="outDocCode" type="text" placeholder="vd: 4085/SNV-KHTC">
+        </div>
+        <div class="field">
+          <label for="outIssueDate">Ngày ban hành</label>
+          <input id="outIssueDate" type="date">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="outTitle">Trích yếu văn bản đi</label>
+        <textarea id="outTitle" rows="2" placeholder="Trích yếu văn bản đi..."></textarea>
+      </div>
+
+      <div class="sub-card">
+        <div class="sub-title">Chọn nhiệm vụ cần phản hồi <span class="req">*</span></div>
+        <div class="search-row">
+          <input id="outTaskSearch" type="text" placeholder="Tìm theo số VB đến hoặc trích yếu...">
+          <button id="btnRefreshTasks" class="btn btn-ghost btn-sm" type="button" title="Tải lại danh sách nhiệm vụ">↻</button>
+        </div>
+        <div class="filter-row">
+          <label class="inline-check"><input id="outOnlyOpen" type="checkbox" checked> Chỉ hiện nhiệm vụ chưa hoàn thành</label>
+          <span id="outTaskCount" class="muted"></span>
+        </div>
+        <div id="outTaskList" class="task-picker"></div>
+        <input id="outSelectedTaskId" type="hidden">
+      </div>
+
+      <div class="field">
+        <label for="outActionType">Hình thức cập nhật</label>
+        <select id="outActionType">
+          <option value="complete">Báo cáo hoàn thành (ghi nhận ngày ban hành VB đi)</option>
+          <option value="progress">Cập nhật tiến độ (đang thực hiện, chưa hoàn thành)</option>
+          <option value="vps_confirm">Xác nhận hoàn thành (dành cho VPS duyệt nhiệm vụ chờ xác nhận)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="outResultContent">Nội dung kết quả phản hồi <span class="req">*</span></label>
+        <textarea id="outResultContent" rows="3" required placeholder="vd: Đã ban hành VB số 4085/SNV-KHTC ngày 16/12/2026: ..."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="outNote">Ghi chú bổ sung (nếu có)</label>
+        <input id="outNote" type="text" placeholder="Người ký, đơn vị soạn thảo, nơi nhận...">
+      </div>
+
+      <div class="row-actions">
+        <button id="btnSubmitOutgoing" class="btn btn-primary btn-block" type="submit">✓ Gửi phản hồi nhiệm vụ</button>
+      </div>
+    </form>
+  </main>
+
+  <script src="parser.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
